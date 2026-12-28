@@ -1,0 +1,5 @@
+# A disputed test must link a php-src issue (SPEC §3).
+[[entry]]
+match = "php-src:Zend/tests/a.phpt"
+verdict = "disputed"
+rationale = "example"

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "classification/*.toml: reviewed verdicts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "entry": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "match",
+          "verdict",
+          "rationale"
+        ],
+        "properties": {
+          "match": {
+            "type": "string",
+            "pattern": "^(php-src|community):[^/].*\\.phpt$"
+          },
+          "verdict": {
+            "enum": [
+              "normative",
+              "zend-artifact",
+              "implementation-defined",
+              "disputed"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "verdict": {
+              "const": "disputed"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "refs"
+          ],
+          "properties": {
+            "refs": {
+              "contains": {
+                "type": "string",
+                "pattern": "^https://github\\.com/php/php-src/issues/[0-9]+"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

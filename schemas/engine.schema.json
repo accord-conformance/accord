@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "engine.toml: how to obtain, run and probe one engine",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "homepage",
+    "php_version",
+    "source",
+    "run",
+    "probe"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "homepage": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "php_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "image": {
+          "type": "string",
+          "pattern": "^[^@ ]+@sha256:[0-9a-f]{64}$"
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repo",
+            "rev",
+            "script"
+          ],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "rev": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "script": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "image"
+          ]
+        },
+        {
+          "required": [
+            "build"
+          ]
+        }
+      ]
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binary",
+        "ini_flag",
+        "sapis"
+      ],
+      "properties": {
+        "binary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ini_flag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sapis": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "cli",
+              "cli-server",
+              "cgi"
+            ]
+          }
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extensions"
+      ],
+      "properties": {
+        "extensions": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

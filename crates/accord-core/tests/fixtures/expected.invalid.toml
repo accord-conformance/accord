@@ -1,0 +1,2 @@
+[[fail]]
+test = "php-src:Zend/tests/gc_045.phpt"

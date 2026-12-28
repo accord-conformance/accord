@@ -1,0 +1,4 @@
+[[divergence]]
+test = "php-src:ext/standard/tests/foo.phpt"
+kind = "normative"
+rationale = "example"

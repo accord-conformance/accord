@@ -1,0 +1,49 @@
+name: php-src update
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+permissions:
+  actions: write # start CI on the new branch
+  contents: write
+  pull-requests: write
+concurrency:
+  group: php-src-update
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Look for a new php-src release
+        shell: bash # unlike the default shell, fails when the command before the pipe fails
+        run: cargo run --locked -p accord-cli -- corpus-update --summary "$RUNNER_TEMP/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            exit 0
+          fi
+          tag=$(sed -n 's/^tag = "\(.*\)"$/\1/p' corpus/php-src.toml)
+          branch="corpus/$tag"
+          # A closed pull request counts too, so that a rejected update does not come back every day.
+          existing=$(gh pr list --head "$branch" --state all --json url --jq '.[0].url // empty')
+          if [ -n "$existing" ]; then
+            echo "Already reported: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add corpus/php-src.toml docs/corpus-updates
+          git commit -m "chore(corpus): review $tag"
+          # There is no pull request, so a branch with this name is left over from a run that failed here.
+          git push --force origin "$branch"
+          printf '\nEvery new, changed and removed test is listed in `docs/corpus-updates/%s.md`.\n' "$tag" >> "$RUNNER_TEMP/summary.md"
+          gh pr create --base main --head "$branch" --title "chore(corpus): review $tag" --body-file "$RUNNER_TEMP/summary.md"
+          # GitHub does not start CI by itself for a pull request opened with this token.
+          gh workflow run ci.yml --ref "$branch"
