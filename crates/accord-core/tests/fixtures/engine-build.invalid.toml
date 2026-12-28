@@ -1,0 +1,15 @@
+name = "php-rust"
+homepage = "https://github.com/francescotinti/php-rust"
+php_version = "8.5"
+
+[source]
+build = { repo = "https://github.com/php/php-src", rev = "main", script = "build.sh" }
+
+[run]
+binary = "phpr"
+args = []
+ini_flag = "-d"
+sapis = ["cli"]
+
+[probe]
+extensions = "phpr -m"

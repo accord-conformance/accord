@@ -1,9 +1,15 @@
 mod corpus_update;
+mod engine;
+mod git;
+mod php_src;
+mod run;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
+
+type Result<T> = std::result::Result<T, String>;
 
 /// Neutral conformance harness for PHP engines.
 #[derive(Parser)]
@@ -15,8 +21,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Run the corpus on one engine and write a result file (planned for M1)
-    Run(Planned),
+    /// Run the corpus on one engine and write a result file
+    Run(run::Args),
     /// Show per-test differences between two result files (planned for M2)
     Compare(Planned),
     /// Create or update expected.toml from a result file (planned for M2)
@@ -37,25 +43,31 @@ struct Planned {
 }
 
 fn main() -> ExitCode {
-    let (name, milestone) = match Cli::parse().command {
-        Command::CorpusUpdate(args) => {
-            return match corpus_update::run(&args) {
-                Ok(message) => {
-                    println!("{message}");
-                    ExitCode::SUCCESS
-                }
-                Err(error) => {
-                    eprintln!("error: {error}");
-                    ExitCode::FAILURE
-                }
-            };
-        }
-        Command::Run(_) => ("run", "M1"),
-        Command::Compare(_) => ("compare", "M2"),
-        Command::Expect(_) => ("expect", "M2"),
-        Command::Classify(_) => ("classify", "M3"),
-        Command::Report(_) => ("report", "M5"),
+    let result = match Cli::parse().command {
+        Command::Run(args) => run::run(&args),
+        Command::CorpusUpdate(args) => corpus_update::run(&args),
+        Command::Compare(_) => return planned("compare", "M2"),
+        Command::Expect(_) => return planned("expect", "M2"),
+        Command::Classify(_) => return planned("classify", "M3"),
+        Command::Report(_) => return planned("report", "M5"),
     };
+    match result {
+        Ok(message) => {
+            println!("{message}");
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("error: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn planned(name: &str, milestone: &str) -> ExitCode {
     eprintln!("error: `accord {name}` is not implemented yet; it is planned for {milestone}");
     ExitCode::from(2)
+}
+
+fn at(path: &Path) -> impl Fn(std::io::Error) -> String {
+    move |e| format!("{}: {e}", path.display())
 }
