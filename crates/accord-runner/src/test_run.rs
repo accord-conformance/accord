@@ -223,6 +223,8 @@ impl Run<'_> {
             set(&mut env, name, "1");
         }
         set(&mut env, "TEST_PHP_SRCDIR", &self.sandbox.root);
+        // Lets tests share the results of slow probes; here, only the processes of one test.
+        set(&mut env, "TEST_PHP_SHARED_CACHE_DIR", self.sandbox.cache());
         set(&mut env, "TEST_PHP_EXECUTABLE", &self.engine.binary);
         let escaped = shell_quote(&self.engine.binary.to_string_lossy());
         set(&mut env, "TEST_PHP_EXECUTABLE_ESCAPED", escaped);

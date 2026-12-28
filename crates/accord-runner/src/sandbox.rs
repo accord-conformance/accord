@@ -21,11 +21,26 @@ pub struct Sandbox {
     pub tmp: PathBuf,
 }
 
+const CACHE: &str = "php-run-tests";
+
+impl Sandbox {
+    /// The directory that `run-tests.php` offers for sharing between tests.
+    pub fn cache(&self) -> PathBuf {
+        self.tmp.join(CACHE)
+    }
+}
+
 impl Support {
     pub fn new(corpus: &Path) -> io::Result<Self> {
         let dir = tempfile::Builder::new().prefix("accord-").tempdir()?;
         let support = Self { dir };
         copy_suites(corpus, &support.shared(), false)?;
+        // php-src's tests of its own runner start this file.
+        let run_tests = corpus.join("run-tests.php");
+        if run_tests.is_file() {
+            fs::create_dir_all(support.shared())?;
+            fs::copy(run_tests, support.shared().join("run-tests.php"))?;
+        }
         Ok(support)
     }
 
@@ -33,11 +48,13 @@ impl Support {
         self.dir.path().join("shared")
     }
 
-    /// `path` is the test's path in the corpus, and `number` is unique in this run.
-    pub fn sandbox(&self, number: usize, path: &Path) -> io::Result<Sandbox> {
+    /// `path` is the test's path in the corpus, and `number` is unique in this run. The
+    /// `.phpt` files of the suite are left out unless `with_tests` is set, because few
+    /// tests need them and there are thousands.
+    pub fn sandbox(&self, number: usize, path: &Path, with_tests: bool) -> io::Result<Sandbox> {
         let root = self.dir.path().join(number.to_string());
         let tmp = self.dir.path().join(format!("{number}.tmp"));
-        fs::create_dir_all(&tmp)?;
+        fs::create_dir_all(tmp.join(CACHE))?;
         let suite = suite_of(path);
         let mut ancestor = PathBuf::new();
         for name in suite.components() {
@@ -49,7 +66,7 @@ impl Support {
             }
             ancestor.push(name);
         }
-        copy_tree(&self.shared().join(&suite), &root.join(&suite))?;
+        copy_tree(&self.shared().join(&suite), &root.join(&suite), with_tests)?;
         let dir = root.join(path.parent().unwrap_or(Path::new("")));
         fs::create_dir_all(&dir)?;
         Ok(Sandbox { root, dir, tmp })
@@ -86,7 +103,7 @@ fn entries(dir: &Path) -> io::Result<Vec<fs::DirEntry>> {
     if dir.is_dir() { fs::read_dir(dir)?.collect() } else { Ok(Vec::new()) }
 }
 
-/// Copies everything in `tests` directories, except the tests themselves.
+/// Copies everything in `tests` directories.
 fn copy_suites(from: &Path, to: &Path, in_suite: bool) -> io::Result<()> {
     for entry in entries(from)? {
         let (path, name) = (entry.path(), entry.file_name());
@@ -94,7 +111,7 @@ fn copy_suites(from: &Path, to: &Path, in_suite: bool) -> io::Result<()> {
             if name != ".git" {
                 copy_suites(&path, &to.join(&name), in_suite || name == "tests")?;
             }
-        } else if in_suite && path.extension().is_none_or(|e| e != "phpt") {
+        } else if in_suite {
             fs::create_dir_all(to)?;
             fs::copy(&path, to.join(&name))?;
         }
@@ -102,13 +119,13 @@ fn copy_suites(from: &Path, to: &Path, in_suite: bool) -> io::Result<()> {
     Ok(())
 }
 
-fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
+fn copy_tree(from: &Path, to: &Path, with_tests: bool) -> io::Result<()> {
     fs::create_dir_all(to)?;
     for entry in entries(from)? {
         let target = to.join(entry.file_name());
         if entry.file_type()?.is_dir() {
-            copy_tree(&entry.path(), &target)?;
-        } else {
+            copy_tree(&entry.path(), &target, with_tests)?;
+        } else if with_tests || target.extension().is_none_or(|e| e != "phpt") {
             fs::copy(entry.path(), target)?;
         }
     }
@@ -148,15 +165,16 @@ mod tests {
             fs::write(path, "corpus").unwrap();
         }
         let support = Support::new(corpus.path()).unwrap();
-        let sandbox = support.sandbox(1, Path::new("ext/a/tests/a.phpt")).unwrap();
+        let sandbox = support.sandbox(1, Path::new("ext/a/tests/a.phpt"), false).unwrap();
         assert_eq!(sandbox.dir, sandbox.root.join("ext/a/tests"));
         assert!(!sandbox.dir.join("a.phpt").exists() && !sandbox.root.join("ext/a/a.c").exists());
         assert!(sandbox.dir.join("../../b/tests/sub/b.inc").exists());
 
         fs::write(sandbox.dir.join("a.inc"), "changed").unwrap();
         fs::write(sandbox.root.join("ext/b/tests/sub/b.inc"), "changed").unwrap();
-        let next = support.sandbox(2, Path::new("ext/a/tests/a.phpt")).unwrap();
+        let next = support.sandbox(2, Path::new("ext/a/tests/a.phpt"), true).unwrap();
         assert_eq!(fs::read(next.dir.join("a.inc")).unwrap(), b"corpus");
+        assert!(next.dir.join("a.phpt").exists());
         assert_eq!(fs::read(corpus.path().join("ext/b/tests/sub/b.inc")).unwrap(), b"corpus");
     }
 

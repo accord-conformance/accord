@@ -134,6 +134,13 @@ impl Test {
             .or_else(|| CGI_SECTIONS.into_iter().find(|s| self.non_empty(s).is_some()))
     }
 
+    /// Whether the test mentions `.phpt` files, so that it may open or list them.
+    pub fn uses_test_files(&self) -> bool {
+        let mentions =
+            |name: &&str| self.get(name).is_some_and(|text| text.windows(4).any(|w| w == b"phpt"));
+        ["FILE", "EXPECT", "EXPECTF", "EXPECTREGEX"].iter().any(mentions)
+    }
+
     pub fn extensions(&self) -> Vec<String> {
         self.lines("EXTENSIONS")
     }
@@ -298,6 +305,17 @@ mod tests {
         assert_eq!(with("--CGI--\n").unsupported(), Some("CGI"));
         assert_eq!(with("--GET--\na=1\n").unsupported(), Some("GET"));
         assert_eq!(with("--GET--\n").unsupported(), None);
+    }
+
+    #[test]
+    fn mentions_of_test_files() {
+        let uses = |file: &str| {
+            parse(&format!("--TEST--\nphpt\n--FILE--\n{file}\n--EXPECT--\n"))
+                .unwrap()
+                .uses_test_files()
+        };
+        assert!(uses("basename(__FILE__, 'php') . 'phpt'"));
+        assert!(!uses("x.php"));
     }
 
     #[test]

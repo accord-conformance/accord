@@ -123,7 +123,7 @@ fn run_test(
     let name = path.file_name().expect("test IDs end with a file name");
     let once = || {
         let sandbox = support
-            .sandbox(job.number, path)
+            .sandbox(job.number, path, test.uses_test_files())
             .map_err(|e| format!("cannot prepare the test: {e}"))?;
         test_run::run(engine, options, test, name, &sandbox)
     };
