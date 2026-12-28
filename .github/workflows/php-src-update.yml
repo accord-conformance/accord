@@ -21,14 +21,36 @@ jobs:
       - name: Look for a new php-src release
         shell: bash # unlike the default shell, fails when the command before the pipe fails
         run: cargo run --locked -p accord-cli -- corpus-update --summary "$RUNNER_TEMP/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
+      - id: release
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "tag=$(sed -n 's/^tag = "\(.*\)"$/\1/p' corpus/php-src.toml)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run the reference engine on the new release
+        id: reference
+        if: steps.release.outputs.tag != ''
+        continue-on-error: true # a release that breaks the build or the runner must still be reported
+        shell: bash
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy autoconf bison re2c libonig-dev libsqlite3-dev libxml2-dev zlib1g-dev
+          cargo run --release --locked -p accord-cli -- run --engine engines/zend/engine.toml \
+            --php-src "$TAG" -o "$RUNNER_TEMP/results.json" | tee "$RUNNER_TEMP/reference.md"
+      - uses: actions/upload-artifact@v7
+        if: steps.reference.outcome == 'success'
+        with:
+          name: zend-${{ steps.release.outputs.tag }}
+          path: ${{ runner.temp }}/results.json
       - name: Open a pull request
+        if: steps.release.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          tag: ${{ steps.release.outputs.tag }}
+          reference: ${{ steps.reference.outcome }}
+          run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ -z "$(git status --porcelain)" ]; then
-            exit 0
-          fi
-          tag=$(sed -n 's/^tag = "\(.*\)"$/\1/p' corpus/php-src.toml)
           branch="corpus/$tag"
           # A closed pull request counts too, so that a rejected update does not come back every day.
           existing=$(gh pr list --head "$branch" --state all --json url --jq '.[0].url // empty')
@@ -44,6 +66,7 @@ jobs:
           # There is no pull request, so a branch with this name is left over from a run that failed here.
           git push --force origin "$branch"
           printf '\nEvery new, changed and removed test is listed in `docs/corpus-updates/%s.md`.\n' "$tag" >> "$RUNNER_TEMP/summary.md"
+          .github/scripts/reference-summary.sh "$reference" "$run_url" >> "$RUNNER_TEMP/summary.md"
           gh pr create --base main --head "$branch" --title "chore(corpus): review $tag" --body-file "$RUNNER_TEMP/summary.md"
           # GitHub does not start CI by itself for a pull request opened with this token.
           gh workflow run ci.yml --ref "$branch"
