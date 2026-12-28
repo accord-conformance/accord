@@ -1,0 +1,27 @@
+{
+  "harness": {
+    "version": "0.1.0",
+    "commit": "1111111111111111111111111111111111111111"
+  },
+  "engine": {
+    "name": "php-rust",
+    "version": "0.1",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "corpus": {
+    "php-src": {
+      "tag": "php-8.6.1",
+      "commit": "0d720c4cbf659b2b50c996c7d0557752ff376815",
+      "resolved_at": "2026-12-28T00:00:00Z"
+    }
+  },
+  "started_at": "2026-12-28T00:00:00Z",
+  "results": [
+    {
+      "test": "php-src:Zend/tests/add_001.phpt",
+      "status": "fail",
+      "verdict": "normative",
+      "duration_ms": 12
+    }
+  ]
+}

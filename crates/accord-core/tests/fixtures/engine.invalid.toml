@@ -1,0 +1,15 @@
+name = "php-rust"
+homepage = "https://github.com/francescotinti/php-rust"
+php_version = "8.5"
+
+[source]
+image = "ghcr.io/example/phpr:latest"
+
+[run]
+binary = "phpr"
+args = []
+ini_flag = "-d"
+sapis = ["cli"]
+
+[probe]
+extensions = "phpr -m"

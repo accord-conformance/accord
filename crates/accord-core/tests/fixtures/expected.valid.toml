@@ -1,0 +1,4 @@
+[[fail]]
+test = "php-src:Zend/tests/gc_045.phpt"
+reason = "cycle collector timing differs"
+issue = "https://github.com/example/engine/issues/1"

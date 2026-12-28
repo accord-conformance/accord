@@ -1,0 +1,8 @@
+[package]
+name = "accord-phpt"
+description = "The .phpt parser, EXPECTF matcher and output normalization for Accord"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true

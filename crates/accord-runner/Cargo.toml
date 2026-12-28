@@ -1,0 +1,8 @@
+[package]
+name = "accord-runner"
+description = "Runs tests on PHP engines through adapters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
