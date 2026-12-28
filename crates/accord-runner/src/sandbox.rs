@@ -1,0 +1,179 @@
+use std::fs::{self, Permissions};
+use std::io;
+use std::os::unix::fs::{PermissionsExt, symlink};
+use std::path::{Component, Path, PathBuf};
+
+use tempfile::TempDir;
+
+/// The files that tests need, copied out of the corpus once per run, so that no test
+/// can change the corpus itself.
+pub struct Support {
+    dir: TempDir,
+}
+
+/// A fresh directory for one test. It looks like the corpus: the test's own suite, such
+/// as `ext/standard/tests`, is a private copy, and the other suites are links.
+pub struct Sandbox {
+    pub root: PathBuf,
+    /// The directory of the test file.
+    pub dir: PathBuf,
+    /// `TMPDIR` for the test.
+    pub tmp: PathBuf,
+}
+
+impl Support {
+    pub fn new(corpus: &Path) -> io::Result<Self> {
+        let dir = tempfile::Builder::new().prefix("accord-").tempdir()?;
+        let support = Self { dir };
+        copy_suites(corpus, &support.shared(), false)?;
+        Ok(support)
+    }
+
+    fn shared(&self) -> PathBuf {
+        self.dir.path().join("shared")
+    }
+
+    /// `path` is the test's path in the corpus, and `number` is unique in this run.
+    pub fn sandbox(&self, number: usize, path: &Path) -> io::Result<Sandbox> {
+        let root = self.dir.path().join(number.to_string());
+        let tmp = self.dir.path().join(format!("{number}.tmp"));
+        fs::create_dir_all(&tmp)?;
+        let suite = suite_of(path);
+        let mut ancestor = PathBuf::new();
+        for name in suite.components() {
+            fs::create_dir_all(root.join(&ancestor))?;
+            for entry in entries(&self.shared().join(&ancestor))? {
+                if entry.file_name() != name.as_os_str() {
+                    symlink(entry.path(), root.join(&ancestor).join(entry.file_name()))?;
+                }
+            }
+            ancestor.push(name);
+        }
+        copy_tree(&self.shared().join(&suite), &root.join(&suite))?;
+        let dir = root.join(path.parent().unwrap_or(Path::new("")));
+        fs::create_dir_all(&dir)?;
+        Ok(Sandbox { root, dir, tmp })
+    }
+}
+
+impl Drop for Support {
+    fn drop(&mut self) {
+        remove(self.dir.path());
+    }
+}
+
+impl Drop for Sandbox {
+    fn drop(&mut self) {
+        remove(&self.root);
+        remove(&self.tmp);
+    }
+}
+
+/// The path up to and including the first `tests` directory.
+fn suite_of(path: &Path) -> PathBuf {
+    let parent = path.parent().unwrap_or(Path::new(""));
+    let mut suite = PathBuf::new();
+    for name in parent.components() {
+        suite.push(name);
+        if name == Component::Normal("tests".as_ref()) {
+            break;
+        }
+    }
+    suite
+}
+
+fn entries(dir: &Path) -> io::Result<Vec<fs::DirEntry>> {
+    if dir.is_dir() { fs::read_dir(dir)?.collect() } else { Ok(Vec::new()) }
+}
+
+/// Copies everything in `tests` directories, except the tests themselves.
+fn copy_suites(from: &Path, to: &Path, in_suite: bool) -> io::Result<()> {
+    for entry in entries(from)? {
+        let (path, name) = (entry.path(), entry.file_name());
+        if entry.file_type()?.is_dir() {
+            if name != ".git" {
+                copy_suites(&path, &to.join(&name), in_suite || name == "tests")?;
+            }
+        } else if in_suite && path.extension().is_none_or(|e| e != "phpt") {
+            fs::create_dir_all(to)?;
+            fs::copy(&path, to.join(&name))?;
+        }
+    }
+    Ok(())
+}
+
+fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in entries(from)? {
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_tree(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
+/// Removes a directory, also when a test took away its own permissions. What cannot be
+/// removed stays in the temporary directory, because it says nothing about the test.
+fn remove(dir: &Path) {
+    if fs::remove_dir_all(dir).is_err() {
+        make_writable(dir);
+        let _ = fs::remove_dir_all(dir);
+    }
+}
+
+fn make_writable(dir: &Path) {
+    let _ = fs::set_permissions(dir, Permissions::from_mode(0o700));
+    for entry in entries(dir).unwrap_or_default() {
+        if entry.file_type().is_ok_and(|t| t.is_dir()) {
+            make_writable(&entry.path());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_test_cannot_reach_the_corpus() {
+        let corpus = tempfile::tempdir().unwrap();
+        for file in
+            ["ext/a/tests/a.phpt", "ext/a/tests/a.inc", "ext/b/tests/sub/b.inc", "ext/a/a.c"]
+        {
+            let path = corpus.path().join(file);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, "corpus").unwrap();
+        }
+        let support = Support::new(corpus.path()).unwrap();
+        let sandbox = support.sandbox(1, Path::new("ext/a/tests/a.phpt")).unwrap();
+        assert_eq!(sandbox.dir, sandbox.root.join("ext/a/tests"));
+        assert!(!sandbox.dir.join("a.phpt").exists() && !sandbox.root.join("ext/a/a.c").exists());
+        assert!(sandbox.dir.join("../../b/tests/sub/b.inc").exists());
+
+        fs::write(sandbox.dir.join("a.inc"), "changed").unwrap();
+        fs::write(sandbox.root.join("ext/b/tests/sub/b.inc"), "changed").unwrap();
+        let next = support.sandbox(2, Path::new("ext/a/tests/a.phpt")).unwrap();
+        assert_eq!(fs::read(next.dir.join("a.inc")).unwrap(), b"corpus");
+        assert_eq!(fs::read(corpus.path().join("ext/b/tests/sub/b.inc")).unwrap(), b"corpus");
+    }
+
+    #[test]
+    fn removes_locked_directories() {
+        let dir = tempfile::tempdir().unwrap();
+        let locked = dir.path().join("x/locked");
+        fs::create_dir_all(locked.join("y")).unwrap();
+        fs::set_permissions(&locked, Permissions::from_mode(0o000)).unwrap();
+        remove(&dir.path().join("x"));
+        assert!(!dir.path().join("x").exists());
+    }
+
+    #[test]
+    fn suites() {
+        assert_eq!(suite_of(Path::new("Zend/tests/gc/a.phpt")), Path::new("Zend/tests"));
+        assert_eq!(suite_of(Path::new("tests/basic/tests/a.phpt")), Path::new("tests"));
+        assert_eq!(suite_of(Path::new("filter/a.phpt")), Path::new("filter"));
+    }
+}
