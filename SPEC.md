@@ -150,6 +150,7 @@ php_version = "8.5"   # declared target, informational; the corpus is always the
 [source]
 image = "ghcr.io/example/phpr@sha256:..."   # preferred: pinned digest
 # build = { repo = "...", rev = "<commit>", script = "build.sh" }
+#         rev = "corpus" is the run's php-src commit, for the reference engine only
 
 [run]
 binary = "phpr"

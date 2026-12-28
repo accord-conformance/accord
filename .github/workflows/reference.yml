@@ -1,0 +1,49 @@
+# Checks that Accord and php-src's own run-tests.php agree on the reference engine (SPEC §7).
+name: Reference
+on:
+  pull_request:
+    paths:
+      - .github/workflows/reference.yml
+      - crates/accord-cli/**
+      - crates/accord-phpt/**
+      - crates/accord-runner/**
+      - engines/zend/**
+      - tools/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy autoconf bison re2c libonig-dev libsqlite3-dev libxml2-dev zlib1g-dev
+      - name: Run Accord
+        shell: bash
+        run: |
+          cargo run --release --locked -p accord-cli -- run --engine engines/zend/engine.toml \
+            --engine-cache "$RUNNER_TEMP/engines" --filter 'php-src:Zend/tests/**' --filter 'php-src:ext/standard/tests/**' \
+            -o results.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run run-tests.php on the same program
+        run: |
+          php=$(echo "$RUNNER_TEMP"/engines/zend/*/out/bin/php)
+          # run-tests.php writes next to the tests, and the corpus must not change.
+          cp -r corpus/php-src "$RUNNER_TEMP/php-src"
+          cd "$RUNNER_TEMP/php-src"
+          env -i PATH="$PATH" HOME="$HOME" LC_ALL=C TEST_PHP_EXECUTABLE="$php" REPORT_EXIT_STATUS=0 \
+            "$php" -n run-tests.php -q -j"$(nproc)" -W "$RUNNER_TEMP/run-tests.txt" \
+            Zend/tests ext/standard/tests < /dev/null > "$RUNNER_TEMP/run-tests.log" 2>&1
+          tail -n 12 "$RUNNER_TEMP/run-tests.log"
+      - name: Compare
+        shell: bash
+        run: python3 tools/compare_run_tests.py "$RUNNER_TEMP/run-tests.txt" results.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zend
+          path: results.json

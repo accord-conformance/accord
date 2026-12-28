@@ -1,0 +1,15 @@
+name = "zend"
+homepage = "https://github.com/php/php-src"
+php_version = "8.6"
+
+[source]
+# The reference engine is always built from the php-src release under test (SPEC §3).
+build = { repo = "https://github.com/php/php-src", rev = "corpus", script = "build.sh" }
+
+[run]
+binary = "bin/php"
+ini_flag = "-d"
+sapis = ["cli"]
+
+[probe]
+extensions = "php -m"

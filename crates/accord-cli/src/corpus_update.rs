@@ -7,13 +7,12 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::PathBuf;
 
+use crate::git::git;
+use crate::php_src::{REPO, Release, Releases};
+use crate::{Result, at};
 use accord_core::{Format, TestId, validate_toml};
-use serde::Deserialize;
-
-type Result<T> = std::result::Result<T, String>;
 
 #[derive(clap::Args)]
 pub struct Args {
@@ -27,20 +26,8 @@ pub struct Args {
     #[arg(long)]
     summary: Option<PathBuf>,
     /// The php-src repository to read
-    #[arg(long, default_value = "https://github.com/php/php-src")]
+    #[arg(long, default_value = REPO)]
     repo: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-struct Release {
-    tag: String,
-    commit: String,
-}
-
-impl Release {
-    fn version(&self) -> (u32, u32, u32) {
-        parse_stable(&self.tag).expect("checked when read")
-    }
 }
 
 /// Runs the check and returns a one-line outcome. Files change only on a new release.
@@ -50,13 +37,9 @@ pub fn run(args: &Args) -> Result<String> {
         .map_err(|e| format!("{}: {}", args.record.display(), e.join("; ")))?;
     let old: Release = toml::from_str(&text).map_err(|e| e.to_string())?;
 
-    let listing = git(Path::new("."), &["ls-remote", "--tags", &args.repo, "refs/tags/php-*"])?;
-    let releases = stable_releases(&listing);
-    let new = releases.iter().max_by_key(|r| r.version()).ok_or("no php-src releases found")?;
-    let recorded = releases
-        .iter()
-        .find(|r| r.tag == old.tag)
-        .ok_or_else(|| format!("{} no longer exists in {}", old.tag, args.repo))?;
+    let releases = Releases::fetch(&args.repo)?;
+    let new = releases.newest();
+    let recorded = releases.find(&old.tag)?;
     if recorded.commit != old.commit {
         return Err(format!(
             "{} moved from {} to {}; check why before updating {}",
@@ -83,49 +66,6 @@ pub fn run(args: &Args) -> Result<String> {
     let record = format!("{comment}tag = \"{}\"\ncommit = \"{}\"\n", new.tag, new.commit);
     fs::write(&args.record, record).map_err(at(&args.record))?;
     Ok(format!("new release: {} -> {}; see {}", old.tag, new.tag, report.display()))
-}
-
-fn at(path: &Path) -> impl Fn(std::io::Error) -> String {
-    move |e| format!("{}: {e}", path.display())
-}
-
-/// `php-8.6.1` but not `php-8.6.1RC1`.
-fn parse_stable(tag: &str) -> Option<(u32, u32, u32)> {
-    let mut parts = tag.strip_prefix("php-")?.split('.').map(|n| n.parse().ok());
-    let version = (parts.next()??, parts.next()??, parts.next()??);
-    parts.next().is_none().then_some(version)
-}
-
-/// Reads `git ls-remote --tags` output. An annotated tag has a second,
-/// `^{}` line with the commit it points to, which replaces the first.
-fn stable_releases(listing: &str) -> Vec<Release> {
-    let mut commits = BTreeMap::new();
-    for line in listing.lines() {
-        let Some((object, name)) = line.split_once('\t') else { continue };
-        let Some(name) = name.strip_prefix("refs/tags/") else { continue };
-        let (tag, peeled) = name.strip_suffix("^{}").map_or((name, false), |tag| (tag, true));
-        if parse_stable(tag).is_some() && (peeled || !commits.contains_key(tag)) {
-            commits.insert(tag, object);
-        }
-    }
-    let release =
-        |(tag, commit): (&str, &str)| Release { tag: tag.to_owned(), commit: commit.to_owned() };
-    commits.into_iter().map(release).collect()
-}
-
-fn git(dir: &Path, args: &[&str]) -> Result<String> {
-    let output = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .env("GIT_TERMINAL_PROMPT", "0")
-        .output()
-        .map_err(|e| format!("cannot run git: {e}"))?;
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("git {} failed: {}", args[0], stderr.trim()));
-    }
-    String::from_utf8(output.stdout).map_err(|e| format!("git {}: {e}", args[0]))
 }
 
 /// Test files that differ between two releases, each list sorted by test ID.
@@ -223,8 +163,7 @@ impl Changes {
             );
         }
         out.push_str(
-            "- The reference engine was not run on this release. That needs the runner from milestone M1.\n\
-             - Only `.phpt` files are compared. A change to a file that a test includes is not listed.\n",
+            "- Only `.phpt` files are compared. A change to a file that a test includes is not listed.\n",
         );
 
         let mut areas: BTreeMap<String, [usize; 3]> = BTreeMap::new();
@@ -256,28 +195,5 @@ impl Changes {
             }
         }
         out
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_stable_tags_count() {
-        assert_eq!(parse_stable("php-8.10.2"), Some((8, 10, 2)));
-        for tag in ["php-8.6.1RC1", "php-8.6.0beta3", "php-8.6", "php-8.6.1.2", "yaf-1.0.0"] {
-            assert_eq!(parse_stable(tag), None, "{tag}");
-        }
-    }
-
-    #[test]
-    fn peeled_commit_wins_and_versions_compare_as_numbers() {
-        let listing = "aa\trefs/tags/php-8.9.0\nbb\trefs/tags/php-8.9.0^{}\n\
-                       cc\trefs/tags/php-8.10.0\ndd\trefs/tags/php-8.11.0RC1\n";
-        let releases = stable_releases(listing);
-        let newest = releases.iter().max_by_key(|r| r.version()).unwrap();
-        assert_eq!((newest.tag.as_str(), newest.commit.as_str()), ("php-8.10.0", "cc"));
-        assert_eq!(releases.iter().find(|r| r.tag == "php-8.9.0").unwrap().commit, "bb");
     }
 }

@@ -47,8 +47,16 @@
               "pattern": "^https://"
             },
             "rev": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{40}$"
+              "description": "A commit, or \"corpus\" for the php-src commit of the run (only the reference engine).",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$"
+                },
+                {
+                  "const": "corpus"
+                }
+              ]
             },
             "script": {
               "type": "string",

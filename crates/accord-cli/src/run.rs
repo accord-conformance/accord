@@ -1,0 +1,297 @@
+//! `accord run`: the corpus on one engine (SPEC §7, §9).
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::fs;
+use std::io::{BufWriter, IsTerminal, Write as _};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use accord_core::{Status, TestId, Verdict};
+use accord_runner::{Options, Outcome};
+use regex::Regex;
+use serde::Serialize;
+
+use crate::engine::Config;
+use crate::git::{checkout, git};
+use crate::php_src::{REPO, Release, Releases};
+use crate::{Result, at};
+
+/// The release whose `run-tests.php` the runner follows, and that file's git object. A
+/// newer release with the same file is supported too (SPEC §7).
+const SUPPORTED_TAG: &str = "php-8.6.1";
+const SUPPORTED_RUN_TESTS: &str = "a31c4804b50f247124088e2197755811663982f6";
+
+#[derive(clap::Args)]
+pub struct Args {
+    /// The engine's engine.toml
+    #[arg(long)]
+    engine: PathBuf,
+    /// Use this program instead of building the engine
+    #[arg(long)]
+    binary: Option<PathBuf>,
+    /// Run only tests whose ID matches, e.g. 'php-src:Zend/tests/**'; can be repeated
+    #[arg(long)]
+    filter: Vec<String>,
+    /// Use this php-src release instead of the newest one, to reproduce a result
+    #[arg(long, value_name = "TAG")]
+    php_src: Option<String>,
+    /// Where to write the result file
+    #[arg(short, long, default_value = "results.json")]
+    output: PathBuf,
+    /// Tests to run at the same time [default: number of CPUs]
+    #[arg(short, long)]
+    jobs: Option<usize>,
+    /// Seconds before a test is stopped
+    #[arg(long, default_value_t = 60)]
+    timeout: u64,
+    /// Where php-src is checked out
+    #[arg(long, default_value = "corpus/php-src")]
+    corpus_dir: PathBuf,
+    /// The php-src repository to read
+    #[arg(long, default_value = REPO)]
+    repo: String,
+    /// Where engines are built
+    #[arg(long, default_value = "target/engines")]
+    engine_cache: PathBuf,
+}
+
+// The field order is the key order of the file.
+#[derive(Serialize)]
+struct ResultFile<'a> {
+    harness: Harness,
+    engine: EngineRef<'a>,
+    corpus: Corpus<'a>,
+    started_at: String,
+    results: Vec<Entry<'a>>,
+}
+
+#[derive(Serialize)]
+struct Harness {
+    version: &'static str,
+    commit: &'static str,
+}
+
+#[derive(Serialize)]
+struct EngineRef<'a> {
+    name: &'a str,
+    version: &'a str,
+    digest: &'a str,
+}
+
+#[derive(Serialize)]
+struct Corpus<'a> {
+    #[serde(rename = "php-src")]
+    php_src: PhpSrc<'a>,
+}
+
+#[derive(Serialize)]
+struct PhpSrc<'a> {
+    tag: &'a str,
+    commit: &'a str,
+    resolved_at: String,
+}
+
+#[derive(Serialize)]
+struct Entry<'a> {
+    test: &'a TestId,
+    status: Status,
+    verdict: Verdict,
+    duration_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    diff: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    exit_code: Option<i32>,
+}
+
+pub fn run(args: &Args) -> Result<String> {
+    let config = Config::read(&args.engine)?;
+    let filters = args.filter.iter().map(|f| glob(f)).collect::<Result<Vec<_>>>()?;
+    let resolved_at = utc(SystemTime::now());
+    let release = resolve(&args.repo, args.php_src.as_deref(), &args.corpus_dir)?;
+    let mut tests = Vec::new();
+    find_tests(&args.corpus_dir, "", &mut tests)?;
+    tests.retain(|t| filters.is_empty() || filters.iter().any(|f| f.is_match(&t.to_string())));
+    if tests.is_empty() {
+        return Err("no tests match".to_owned());
+    }
+    tests.sort();
+
+    let binary = match &args.binary {
+        Some(binary) => binary.clone(),
+        None => config.build(&args.engine, &args.engine_cache, &release.commit)?,
+    };
+    let ready = config.probe(&binary)?;
+    let jobs = args
+        .jobs
+        .or_else(|| std::thread::available_parallelism().ok().map(Into::into))
+        .unwrap_or(1);
+    let options = Options { jobs, timeout: Duration::from_secs(args.timeout) };
+    eprintln!(
+        "running {} tests from {} on {} ({})",
+        tests.len(),
+        release.tag,
+        config.name,
+        ready.version
+    );
+
+    let started_at = utc(SystemTime::now());
+    let (total, finished) = (tests.len(), AtomicUsize::new(0));
+    let live = std::io::stderr().is_terminal();
+    let outcomes = accord_runner::run(&ready.engine, &options, &args.corpus_dir, tests, |_| {
+        let count = finished.fetch_add(1, Ordering::Relaxed) + 1;
+        if live && (count.is_multiple_of(50) || count == total) {
+            eprint!("\r{count}/{total}");
+        }
+    })
+    .map_err(|e| e.to_string())?;
+    if live {
+        eprintln!();
+    }
+
+    let results = outcomes
+        .iter()
+        .map(|o| Entry {
+            test: &o.test,
+            status: o.status,
+            verdict: o.verdict,
+            duration_ms: o.duration_ms,
+            diff: o.diff.as_deref(),
+            exit_code: o.exit_code,
+        })
+        .collect();
+    let file = ResultFile {
+        harness: Harness { version: env!("CARGO_PKG_VERSION"), commit: env!("ACCORD_COMMIT") },
+        engine: EngineRef { name: &config.name, version: &ready.version, digest: &ready.digest },
+        corpus: Corpus {
+            php_src: PhpSrc { tag: &release.tag, commit: &release.commit, resolved_at },
+        },
+        started_at,
+        results,
+    };
+    write(&args.output, &file)?;
+    Ok(summary(&outcomes, &config.name, &release, &args.output))
+}
+
+fn write(path: &Path, file: &ResultFile) -> Result<()> {
+    let mut out = BufWriter::new(fs::File::create(path).map_err(at(path))?);
+    serde_json::to_writer_pretty(&mut out, file).map_err(|e| format!("{}: {e}", path.display()))?;
+    out.write_all(b"\n").and_then(|()| out.flush()).map_err(at(path))
+}
+
+/// Markdown, because the daily check puts it in a pull request.
+fn summary(outcomes: &[Outcome], engine: &str, release: &Release, path: &Path) -> String {
+    let mut counts: BTreeMap<Status, usize> = BTreeMap::new();
+    for outcome in outcomes {
+        *counts.entry(outcome.status).or_default() += 1;
+    }
+    let mut out = format!(
+        "{engine} on {}: {} tests, written to {}\n\n",
+        release.tag,
+        outcomes.len(),
+        path.display()
+    );
+    out.push_str("| Status | Tests |\n|---|--:|\n");
+    for (status, count) in counts {
+        let _ = writeln!(
+            out,
+            "| {} | {count} |",
+            serde_json::json!(status).as_str().unwrap_or_default()
+        );
+    }
+    out.pop();
+    out
+}
+
+/// Checks out the release to run: `tag`, or the newest one that the runner supports.
+fn resolve(repo: &str, tag: Option<&str>, dir: &Path) -> Result<Release> {
+    let releases = Releases::fetch(repo)?;
+    let release = match tag {
+        Some(tag) => releases.find(tag)?,
+        None => releases.newest(),
+    };
+    checkout(dir, repo, &release.commit)?;
+    if tag.is_some()
+        || git(dir, &["rev-parse", "HEAD:run-tests.php"])?.trim() == SUPPORTED_RUN_TESTS
+    {
+        return Ok(release.clone());
+    }
+    eprintln!(
+        "warning: run-tests.php changed in {}; using {SUPPORTED_TAG} until the runner supports it",
+        release.tag
+    );
+    let release = releases.find(SUPPORTED_TAG)?;
+    checkout(dir, repo, &release.commit)?;
+    Ok(release.clone())
+}
+
+/// Every `.phpt` file that `run-tests.php` would find (lines 769-773 and 1096-1131).
+fn find_tests(root: &Path, dir: &str, tests: &mut Vec<TestId>) -> Result<()> {
+    let path = root.join(dir);
+    for entry in fs::read_dir(&path).map_err(at(&path))? {
+        let entry = entry.map_err(at(&path))?;
+        let name = entry.file_name();
+        let Some(name) = name.to_str().filter(|n| !n.starts_with('.')) else { continue };
+        let child = if dir.is_empty() { name.to_owned() } else { format!("{dir}/{name}") };
+        if entry.file_type().map_err(at(&path))?.is_dir() {
+            if !dir.is_empty() || ["Zend", "ext", "sapi", "tests"].contains(&name) {
+                find_tests(root, &child, tests)?;
+            }
+        } else if !dir.is_empty() && name.ends_with(".phpt") {
+            tests.push(format!("php-src:{child}").parse().map_err(|e| format!("{e}"))?);
+        }
+    }
+    Ok(())
+}
+
+/// `**` matches any text, `*` and `?` do not match `/`.
+fn glob(pattern: &str) -> Result<Regex> {
+    let text = regex::escape(pattern)
+        .replace(r"\*\*", ".*")
+        .replace(r"\*", "[^/]*")
+        .replace(r"\?", "[^/]");
+    Regex::new(&format!("^{text}$")).map_err(|e| e.to_string())
+}
+
+/// `2026-12-07T00:00:00Z`
+fn utc(time: SystemTime) -> String {
+    let seconds = time.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+    let (days, rest) = (seconds / 86_400, seconds % 86_400);
+    // Days to a date in the Gregorian calendar, in years that start on 1 March.
+    let days = days + 719_468;
+    let era = days / 146_097;
+    let day_of_era = days % 146_097;
+    let year_of_era =
+        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let shifted = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * shifted + 2) / 5 + 1;
+    let month = if shifted < 10 { shifted + 3 } else { shifted - 9 };
+    let year = year_of_era + era * 400 + u64::from(month <= 2);
+    let (hour, minute, second) = (rest / 3600, rest / 60 % 60, rest % 60);
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn globs() {
+        let matches = |pattern, id| glob(pattern).unwrap().is_match(id);
+        assert!(matches("php-src:Zend/tests/**", "php-src:Zend/tests/gc/a.phpt"));
+        assert!(matches("php-src:Zend/tests/gc_*.phpt", "php-src:Zend/tests/gc_1.phpt"));
+        assert!(!matches("php-src:Zend/tests/*", "php-src:Zend/tests/gc/a.phpt"));
+        assert!(!matches("php-src:Zend/tests/a.phpt", "php-src:Zend/tests/aXphpt"));
+    }
+
+    #[test]
+    fn times() {
+        let at = |seconds| utc(UNIX_EPOCH + Duration::from_secs(seconds));
+        assert_eq!(at(0), "1970-01-01T00:00:00Z");
+        assert_eq!(at(951_782_399), "2000-02-28T23:59:59Z");
+        assert_eq!(at(951_782_400), "2000-02-29T00:00:00Z");
+        assert_eq!(at(1_798_495_237), "2026-12-28T22:00:37Z");
+    }
+}

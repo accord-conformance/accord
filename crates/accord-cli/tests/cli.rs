@@ -1,4 +1,5 @@
-use std::fs;
+use std::fs::{self, Permissions};
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -23,9 +24,9 @@ fn help_lists_every_command() {
 
 #[test]
 fn planned_commands_fail_clearly() {
-    let output = accord(&["run", "--engine", "engines/zend/engine.toml", "-o", "results.json"]);
+    let output = accord(&["compare", "a.json", "b.json"]);
     assert_eq!(output.status.code(), Some(2));
-    assert!(text(&output.stderr).contains("planned for M1"));
+    assert!(text(&output.stderr).contains("planned for M2"));
 }
 
 /// A small repository that stands in for php-src.
@@ -149,4 +150,81 @@ fn corpus_update_stops_when_a_recorded_tag_moved() {
     assert_eq!(output.status.code(), Some(1));
     assert!(text(&output.stderr).contains("php-8.6.0 moved from"));
     assert_eq!(fs::read_to_string(work.path().join("php-src.toml")).unwrap(), before);
+}
+
+const ENGINE: &str = r#"#!/bin/sh
+case "$1" in
+    -v) echo "Fake 1.2 (cli) (built: today)"; exit ;;
+    -m) printf '[PHP Modules]\nCore\nstandard\n'; exit ;;
+esac
+while [ "$1" = -d ]; do shift 2; done
+. "$2"
+"#;
+
+/// Writes an engine whose build script copies a shell script, and returns its engine.toml.
+fn fake_engine(work: &Path, repo: &str) -> String {
+    let engine = work.join("engine.toml");
+    let source =
+        format!("build = {{ repo = \"{repo}\", rev = \"corpus\", script = \"build.sh\" }}");
+    let config = format!(
+        "name = \"fake\"\nhomepage = \"https://example.org\"\nphp_version = \"8.6\"\n[source]\n{source}\n\
+         [run]\nbinary = \"fake\"\nini_flag = \"-d\"\nsapis = [\"cli\"]\n[probe]\nextensions = \"fake -m\"\n"
+    );
+    fs::write(&engine, config).unwrap();
+    let script = "#!/bin/sh\nset -e\nmkdir -p \"$ACCORD_OUT\"\ncp engine \"$ACCORD_OUT/fake\"\nchmod +x \"$ACCORD_OUT/fake\"\n";
+    let path = work.join("build.sh");
+    fs::write(&path, script).unwrap();
+    fs::set_permissions(&path, Permissions::from_mode(0o755)).unwrap();
+    engine.to_str().unwrap().to_owned()
+}
+
+#[test]
+fn run_writes_a_valid_result_file() {
+    let upstream = Upstream::new();
+    upstream.write("run-tests.php", "the runner does not know this version");
+    upstream.write("Zend/tests/b/fail.phpt", "--TEST--\n--FILE--\necho a\n--EXPECT--\nb\n");
+    upstream.write("Zend/tests/a.phpt", "--TEST--\n--FILE--\necho a\n--EXPECT--\na\n");
+    upstream.write("Zend/tests/.hidden.phpt", "");
+    upstream.write("other/tests/c.phpt", "");
+    upstream.write("engine", ENGINE);
+    let commit = upstream.release("php-8.6.1");
+    upstream.release("php-8.6.2");
+
+    let work = tempfile::tempdir().unwrap();
+    // Engine sources must have an https URL, so git reads the local repository in its place.
+    let engine = fake_engine(work.path(), "https://example.org/fake");
+    let repo = format!("file://{}", upstream.dir.path().display());
+    let path = |name: &str| work.path().join(name).to_str().unwrap().to_owned();
+    let run = |extra: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_accord"))
+            .args(["run", "--engine", &engine, "--repo", &repo, "--output", &path("results.json")])
+            .args(["--corpus-dir", &path("php-src"), "--engine-cache", &path("cache")])
+            .args(extra)
+            .env("GIT_CONFIG_COUNT", "1")
+            .env("GIT_CONFIG_KEY_0", format!("url.{repo}.insteadOf"))
+            .env("GIT_CONFIG_VALUE_0", "https://example.org/fake")
+            .output()
+            .unwrap()
+    };
+    let output = run(&[]);
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    assert!(text(&output.stderr).contains("run-tests.php changed in php-8.6.2; using php-8.6.1"));
+    assert!(text(&output.stdout).contains("| pass | 1 |\n| fail | 1 |"));
+
+    let json = fs::read_to_string(work.path().join("results.json")).unwrap();
+    accord_core::validate_json(accord_core::Format::Result, &json).unwrap();
+    let result: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(result["engine"]["version"], "Fake 1.2");
+    assert_eq!(result["corpus"]["php-src"]["commit"], commit.as_str());
+    let tests: Vec<_> = result["results"].as_array().unwrap().iter().map(|r| &r["test"]).collect();
+    assert_eq!(tests, ["php-src:Zend/tests/a.phpt", "php-src:Zend/tests/b/fail.phpt"]);
+
+    // The engine is already built, and a release can be chosen.
+    let output = run(&["--php-src", "php-8.6.1", "--filter", "php-src:Zend/tests/*"]);
+    assert!(
+        text(&output.stdout).starts_with("fake on php-8.6.1: 1 tests"),
+        "{}",
+        text(&output.stderr)
+    );
+    assert!(!text(&output.stderr).contains("building"));
 }
