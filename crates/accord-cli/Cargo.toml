@@ -12,4 +12,8 @@ name = "accord"
 path = "src/main.rs"
 
 [dependencies]
+accord-core.workspace = true
 clap.workspace = true
+serde.workspace = true
+tempfile.workspace = true
+toml.workspace = true

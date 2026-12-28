@@ -1,3 +1,5 @@
+mod corpus_update;
+
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -23,6 +25,8 @@ enum Command {
     Classify(Planned),
     /// Build the static site from result files (planned for M5)
     Report(Planned),
+    /// Check for a new php-src release and list its new and changed tests
+    CorpusUpdate(corpus_update::Args),
 }
 
 /// Accepts any arguments, so that a planned command says that it is planned.
@@ -34,6 +38,18 @@ struct Planned {
 
 fn main() -> ExitCode {
     let (name, milestone) = match Cli::parse().command {
+        Command::CorpusUpdate(args) => {
+            return match corpus_update::run(&args) {
+                Ok(message) => {
+                    println!("{message}");
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
         Command::Run(_) => ("run", "M1"),
         Command::Compare(_) => ("compare", "M2"),
         Command::Expect(_) => ("expect", "M2"),

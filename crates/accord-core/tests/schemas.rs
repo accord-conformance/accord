@@ -24,6 +24,7 @@ fn fixtures() {
         (Format::Expected, "expected", "toml", "\"reason\" is a required property"),
         (Format::Divergences, "divergences", "toml", "/divergence/0/kind"),
         (Format::Classification, "classification", "toml", "\"refs\" is a required property"),
+        (Format::PhpSrcRecord, "php-src", "toml", "/tag"),
         (Format::Result, "result", "json", "\"diff\" is a required property"),
     ] {
         let fixture =
@@ -36,7 +37,7 @@ fn fixtures() {
 
 #[test]
 fn committed_files_match_their_schemas() {
-    let mut files = Vec::new();
+    let mut files = vec![(Format::PhpSrcRecord, root().join("corpus/php-src.toml"))];
     for path in entries("classification").filter(|p| p.extension().is_some_and(|e| e == "toml")) {
         files.push((Format::Classification, path));
     }

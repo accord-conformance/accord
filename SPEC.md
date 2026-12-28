@@ -256,6 +256,7 @@ M1 validation: on Zend at the php-src release current when M1 is validated
 - `accord compare a.json b.json` — per-test diff between runs or engines
 - `accord expect --from results.json` — create/update `expected.toml`
 - `accord classify --candidates` — heuristic `zend-artifact` candidates
+- `accord corpus-update` — detect a new php-src release and list its new/changed/removed tests
 - `accord report results/*.json -o site/` — static matrix
 
 GitHub Action `accord-conformance/action@v1`: inputs `engine`, `corpus`,
