@@ -65,10 +65,12 @@ runs:
         if [ -n "$BINARY" ]; then args+=(--binary "$BINARY"); fi
         if [ -n "$FILTER" ]; then args+=(--filter "$FILTER"); fi
         # php-src has tests that send signals. An engine that gets the process ID wrong can send them to
-        # every process of the user, and in a process namespace that does not reach the runner.
-        sudo unshare --pid --fork --kill-child --mount-proc \
-          setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups env PATH="$PATH" HOME="$HOME" \
-          "$ACCORD/target/release/accord" run "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+        # every process of the user, so the tests have a user of their own. It shares the group, so
+        # that it can read the engine.
+        id accord-tests > /dev/null 2>&1 || sudo useradd --system --no-user-group --gid "$(id -g)" accord-tests
+        sudo env PATH="$PATH" HOME="$HOME" "$ACCORD/target/release/accord" run "${args[@]}" \
+          --user "$(id -u accord-tests):$(id -g)" | tee -a "$GITHUB_STEP_SUMMARY"
+        sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/accord" "$HOME/.cargo"
         echo "results=$results" >> "$GITHUB_OUTPUT"
     - uses: actions/upload-artifact@v7
       with:

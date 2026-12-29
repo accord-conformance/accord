@@ -28,12 +28,13 @@ This checks out the newest php-src release into `corpus/php-src`, builds the eng
 
 **Tests are programs that run with your permissions.** Use a container or a spare user account, and
 do not run them as root, because some tests behave differently then. Some tests send signals, and an
-engine that gets one of them wrong can end all your processes, including Accord. In a process
-namespace of its own, Accord is out of reach:
+engine that gets one of them wrong can end all your processes, including Accord. To prevent that, start
+Accord as root and let it run the tests as a user that has no other processes. That user must be able
+to read the engine.
 
-    sudo unshare --pid --fork --kill-child --mount-proc \
-        setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups \
-        env PATH="$PATH" HOME="$HOME" target/release/accord run --engine engines/zphp/engine.toml
+    sudo useradd --system accord-tests
+    sudo target/release/accord run --user "$(id -u accord-tests):$(id -g accord-tests)" \
+        --engine engines/zphp/engine.toml
 
 To see what differs between two result files, of two engines or two runs:
 

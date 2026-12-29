@@ -42,7 +42,7 @@ impl Corpus {
         fs::set_permissions(&binary, Permissions::from_mode(0o755)).unwrap();
         let extensions = BTreeSet::from(["standard".to_owned()]);
         let engine = Engine { binary, args: vec![], ini_flag: "-d".to_owned(), extensions };
-        let options = Options { jobs: 4, timeout: Duration::from_secs(2) };
+        let options = Options { jobs: 4, timeout: Duration::from_secs(2), user: None };
         let ids =
             names.iter().map(|n| format!("php-src:Zend/tests/{n}").parse().unwrap()).collect();
         run(&engine, &options, &self.0.path().join("corpus"), ids, |_| {}).unwrap()

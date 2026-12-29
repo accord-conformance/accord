@@ -34,6 +34,15 @@ pub struct Engine {
 pub struct Options {
     pub jobs: usize,
     pub timeout: Duration,
+    /// Run the tests as this user, which needs root. Then no test can end the harness, or anything
+    /// else of the user that started it.
+    pub user: Option<User>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct User {
+    pub id: u32,
+    pub group: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

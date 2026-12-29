@@ -1,14 +1,17 @@
 use std::fs::{self, Permissions};
 use std::io;
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::{PermissionsExt, lchown, symlink};
 use std::path::{Component, Path, PathBuf};
 
 use tempfile::TempDir;
+
+use crate::User;
 
 /// The files that tests need, copied out of the corpus once per run, so that no test
 /// can change the corpus itself.
 pub struct Support {
     dir: TempDir,
+    user: Option<User>,
 }
 
 /// A fresh directory for one test. It looks like the corpus: the test's own suite, such
@@ -21,6 +24,7 @@ pub struct Sandbox {
     pub tmp: PathBuf,
     /// Where the links lead.
     pub shared: PathBuf,
+    user: Option<User>,
 }
 
 const CACHE: &str = "php-run-tests";
@@ -30,12 +34,18 @@ impl Sandbox {
     pub fn cache(&self) -> PathBuf {
         self.tmp.join(CACHE)
     }
+
+    /// Writes a file that belongs to the test.
+    pub fn write(&self, path: &Path, content: &[u8]) -> io::Result<()> {
+        fs::write(path, content)?;
+        give(path, self.user)
+    }
 }
 
 impl Support {
-    pub fn new(corpus: &Path) -> io::Result<Self> {
+    pub fn new(corpus: &Path, user: Option<User>) -> io::Result<Self> {
         let dir = tempfile::Builder::new().prefix("accord-").tempdir()?;
-        let support = Self { dir };
+        let support = Self { dir, user };
         copy_suites(corpus, &support.shared(), false)?;
         // php-src's tests of its own runner start this file.
         let run_tests = corpus.join("run-tests.php");
@@ -43,6 +53,7 @@ impl Support {
             fs::create_dir_all(support.shared())?;
             fs::copy(run_tests, support.shared().join("run-tests.php"))?;
         }
+        give(support.dir.path(), user)?;
         Ok(support)
     }
 
@@ -71,7 +82,9 @@ impl Support {
         copy_tree(&self.shared().join(&suite), &root.join(&suite), with_tests)?;
         let dir = root.join(path.parent().unwrap_or(Path::new("")));
         fs::create_dir_all(&dir)?;
-        Ok(Sandbox { root, dir, tmp, shared: self.shared() })
+        give(&root, self.user)?;
+        give(&tmp, self.user)?;
+        Ok(Sandbox { root, dir, tmp, shared: self.shared(), user: self.user })
     }
 }
 
@@ -138,6 +151,18 @@ fn copy_tree(from: &Path, to: &Path, with_tests: bool) -> io::Result<()> {
     Ok(())
 }
 
+/// Makes the user the owner of a file, or of a directory and all it contains.
+fn give(path: &Path, user: Option<User>) -> io::Result<()> {
+    let Some(User { id, group }) = user else { return Ok(()) };
+    lchown(path, Some(id), Some(group))?;
+    if path.is_dir() && !path.is_symlink() {
+        for entry in entries(path)? {
+            give(&entry.path(), user)?;
+        }
+    }
+    Ok(())
+}
+
 /// Removes a directory, also when a test took away its own permissions. What cannot be
 /// removed stays in the temporary directory, because it says nothing about the test.
 fn remove(dir: &Path) {
@@ -174,7 +199,7 @@ mod tests {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, "corpus").unwrap();
         }
-        let support = Support::new(corpus.path()).unwrap();
+        let support = Support::new(corpus.path(), None).unwrap();
         let sandbox = support.sandbox(1, Path::new("ext/a/tests/a.phpt"), false).unwrap();
         assert_eq!(sandbox.dir, sandbox.root.join("ext/a/tests"));
         assert!(!sandbox.dir.join("a.phpt").exists() && !sandbox.root.join("ext/a/a.c").exists());

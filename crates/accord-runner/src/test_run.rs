@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
@@ -116,7 +117,8 @@ impl Run<'_> {
         }
 
         // Lines 2516-2539 and 2648-2652.
-        fs::write(&file, test.get("FILE").unwrap_or_default()).map_err(|e| e.to_string())?;
+        let code = test.get("FILE").unwrap_or_default();
+        self.sandbox.write(&file, code).map_err(|e| e.to_string())?;
         set(&mut env, "REDIRECT_STATUS", "1");
         set(&mut env, "REQUEST_METHOD", "GET");
         for name in ["PATH_TRANSLATED", "SCRIPT_FILENAME"] {
@@ -268,7 +270,7 @@ impl Run<'_> {
         skip: bool,
     ) -> Result<Vec<u8>, String> {
         let file = self.file(extension);
-        fs::write(&file, code).map_err(|e| e.to_string())?;
+        self.sandbox.write(&file, code).map_err(|e| e.to_string())?;
         let mut ini = ini.clone();
         ini.merge(b"opcache.file_cache=\nopcache.file_cache_only=0");
         let mut env = env.clone();
@@ -309,6 +311,9 @@ impl Run<'_> {
         capture: Capture,
     ) -> Result<Output, String> {
         command.env_clear().envs(env).current_dir(&self.sandbox.root);
+        if let Some(user) = self.options.user {
+            command.uid(user.id).gid(user.group);
+        }
         exec::run(command, input, capture, self.options.timeout)
             .map_err(|e| format!("cannot run {}: {e}", self.engine.binary.display()))
     }
