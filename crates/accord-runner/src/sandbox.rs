@@ -19,6 +19,8 @@ pub struct Sandbox {
     pub dir: PathBuf,
     /// `TMPDIR` for the test.
     pub tmp: PathBuf,
+    /// Where the links lead.
+    pub shared: PathBuf,
 }
 
 const CACHE: &str = "php-run-tests";
@@ -69,7 +71,7 @@ impl Support {
         copy_tree(&self.shared().join(&suite), &root.join(&suite), with_tests)?;
         let dir = root.join(path.parent().unwrap_or(Path::new("")));
         fs::create_dir_all(&dir)?;
-        Ok(Sandbox { root, dir, tmp })
+        Ok(Sandbox { root, dir, tmp, shared: self.shared() })
     }
 }
 
@@ -125,7 +127,11 @@ fn copy_tree(from: &Path, to: &Path, with_tests: bool) -> io::Result<()> {
         let target = to.join(entry.file_name());
         if entry.file_type()?.is_dir() {
             copy_tree(&entry.path(), &target, with_tests)?;
-        } else if with_tests || target.extension().is_none_or(|e| e != "phpt") {
+        // PDO's support files read `common.phpt` in the directory of the test.
+        } else if with_tests
+            || target.extension().is_none_or(|e| e != "phpt")
+            || target.ends_with("common.phpt")
+        {
             fs::copy(entry.path(), target)?;
         }
     }
@@ -157,9 +163,13 @@ mod tests {
     #[test]
     fn a_test_cannot_reach_the_corpus() {
         let corpus = tempfile::tempdir().unwrap();
-        for file in
-            ["ext/a/tests/a.phpt", "ext/a/tests/a.inc", "ext/b/tests/sub/b.inc", "ext/a/a.c"]
-        {
+        for file in [
+            "ext/a/tests/a.phpt",
+            "ext/a/tests/a.inc",
+            "ext/a/tests/common.phpt",
+            "ext/b/tests/sub/b.inc",
+            "ext/a/a.c",
+        ] {
             let path = corpus.path().join(file);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, "corpus").unwrap();
@@ -168,6 +178,7 @@ mod tests {
         let sandbox = support.sandbox(1, Path::new("ext/a/tests/a.phpt"), false).unwrap();
         assert_eq!(sandbox.dir, sandbox.root.join("ext/a/tests"));
         assert!(!sandbox.dir.join("a.phpt").exists() && !sandbox.root.join("ext/a/a.c").exists());
+        assert!(sandbox.dir.join("common.phpt").exists());
         assert!(sandbox.dir.join("../../b/tests/sub/b.inc").exists());
 
         fs::write(sandbox.dir.join("a.inc"), "changed").unwrap();

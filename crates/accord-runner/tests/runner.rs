@@ -116,6 +116,8 @@ fn a_failure_has_a_diff_and_an_exit_code() {
 fn a_diff_has_no_temporary_paths() {
     let outcome = one("--FILE--\necho $file $TMPDIR\n--EXPECT--\n");
     assert!(outcome.diff.unwrap().ends_with("+{ROOT}/Zend/tests/a.php {TMP}\n"));
+    let outcome = one("--SKIPIF--\necho oops $TMPDIR\n--FILE--\n--EXPECT--\n");
+    assert_eq!(outcome.diff.unwrap(), "invalid output from SKIPIF: oops {TMP}");
 }
 
 #[test]

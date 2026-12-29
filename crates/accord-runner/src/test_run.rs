@@ -170,9 +170,7 @@ impl Run<'_> {
             }
             return Ok((report, false));
         }
-        // Temporary paths differ in every run, and results should not.
-        let actual = replace(&actual, &self.sandbox.tmp.to_string_lossy(), Path::new("{TMP}"));
-        let actual = replace(&actual, &self.sandbox.root.to_string_lossy(), Path::new("{ROOT}"));
+        let actual = self.hide_paths(&actual);
         report.note = Some(diff(expected, &actual));
         report.status = if expected_failure {
             Status::Xfail
@@ -293,7 +291,14 @@ impl Run<'_> {
         } else if output.status.is_none() {
             data.extend_from_slice(b"\n ** ERROR: process timed out **\n");
         }
-        Ok(trim(&data).to_vec())
+        Ok(self.hide_paths(trim(&data)))
+    }
+
+    /// Temporary paths differ in every run, and results should not.
+    fn hide_paths(&self, output: &[u8]) -> Vec<u8> {
+        let output = replace(output, &self.sandbox.tmp.to_string_lossy(), Path::new("{TMP}"));
+        let output = replace(&output, &self.sandbox.root.to_string_lossy(), Path::new("{ROOT}"));
+        replace(&output, &self.sandbox.shared.to_string_lossy(), Path::new("{ROOT}"))
     }
 
     fn execute(
