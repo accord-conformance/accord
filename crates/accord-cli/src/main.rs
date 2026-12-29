@@ -1,7 +1,10 @@
+mod compare;
 mod corpus_update;
 mod engine;
+mod expect;
 mod git;
 mod php_src;
+mod results;
 mod run;
 
 use std::path::{Path, PathBuf};
@@ -23,10 +26,10 @@ struct Cli {
 enum Command {
     /// Run the corpus on one engine and write a result file
     Run(run::Args),
-    /// Show per-test differences between two result files (planned for M2)
-    Compare(Planned),
-    /// Create or update expected.toml from a result file (planned for M2)
-    Expect(Planned),
+    /// Show per-test differences between two result files
+    Compare(compare::Args),
+    /// Update expected.toml from result files, or check them against it
+    Expect(expect::Args),
     /// List heuristic zend-artifact candidates (planned for M3)
     Classify(Planned),
     /// Build the static site from result files (planned for M5)
@@ -46,8 +49,8 @@ fn main() -> ExitCode {
     let result = match Cli::parse().command {
         Command::Run(args) => run::run(&args),
         Command::CorpusUpdate(args) => corpus_update::run(&args),
-        Command::Compare(_) => return planned("compare", "M2"),
-        Command::Expect(_) => return planned("expect", "M2"),
+        Command::Compare(args) => compare::run(&args),
+        Command::Expect(args) => expect::run(&args),
         Command::Classify(_) => return planned("classify", "M3"),
         Command::Report(_) => return planned("report", "M5"),
     };

@@ -194,11 +194,7 @@ fn summary(outcomes: &[Outcome], engine: &str, release: &Release, path: &Path) -
     );
     out.push_str("| Status | Tests |\n|---|--:|\n");
     for (status, count) in counts {
-        let _ = writeln!(
-            out,
-            "| {} | {count} |",
-            serde_json::json!(status).as_str().unwrap_or_default()
-        );
+        let _ = writeln!(out, "| {status} | {count} |");
     }
     out.pop();
     out

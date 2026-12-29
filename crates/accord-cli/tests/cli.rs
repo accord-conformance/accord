@@ -24,9 +24,9 @@ fn help_lists_every_command() {
 
 #[test]
 fn planned_commands_fail_clearly() {
-    let output = accord(&["compare", "a.json", "b.json"]);
+    let output = accord(&["classify", "--candidates"]);
     assert_eq!(output.status.code(), Some(2));
-    assert!(text(&output.stderr).contains("planned for M2"));
+    assert!(text(&output.stderr).contains("planned for M3"));
 }
 
 /// A small repository that stands in for php-src.
@@ -227,4 +227,128 @@ fn run_writes_a_valid_result_file() {
         text(&output.stderr)
     );
     assert!(!text(&output.stderr).contains("building"));
+}
+
+/// Writes a result file with these tests, given as `name status`.
+fn results(work: &Path, name: &str, engine: &str, tests: &[&str]) -> String {
+    let entries: Vec<_> = tests
+        .iter()
+        .map(|t| t.split_once(' ').unwrap())
+        .map(|(test, status)| {
+            serde_json::json!({
+                "test": format!("php-src:Zend/tests/{test}.phpt"), "status": status,
+                "verdict": "unclassified", "duration_ms": 1, "diff": "", "exit_code": 0,
+            })
+        })
+        .collect();
+    let commit = "0".repeat(40);
+    let time = "2026-12-29T00:00:00Z";
+    let file = serde_json::json!({
+        "harness": {"version": "0.1.0", "commit": commit},
+        "engine": {"name": engine, "version": "1", "digest": format!("sha256:{}", "0".repeat(64))},
+        "corpus": {"php-src": {"tag": "php-8.6.1", "commit": commit, "resolved_at": time}},
+        "started_at": time,
+        "results": entries,
+    });
+    let path = work.join(name);
+    fs::write(&path, file.to_string()).unwrap();
+    path.to_str().unwrap().to_owned()
+}
+
+#[test]
+fn compare_lists_every_difference() {
+    let work = tempfile::tempdir().unwrap();
+    let a = results(work.path(), "a", "one", &["a pass", "b pass", "c fail", "gone pass"]);
+    let b = results(work.path(), "b", "two", &["a pass", "b crash", "c pass", "new skip"]);
+    let output = accord(&["compare", &a, &b]);
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    assert_eq!(
+        text(&output.stdout),
+        "- A: one (1) on php-8.6.1, 4 tests\n- B: two (1) on php-8.6.1, 4 tests\n\n\
+         1 tests have the same status and 2 differ.\n\n\
+         | A | B | Tests |\n|---|---|--:|\n| pass | crash | 1 |\n| fail | pass | 1 |\n\n\
+         ## pass → crash\n\n- `php-src:Zend/tests/b.phpt`\n\n\
+         ## fail → pass\n\n- `php-src:Zend/tests/c.phpt`\n\n\
+         ## Only in A\n\n- `php-src:Zend/tests/gone.phpt`\n\n\
+         ## Only in B\n\n- `php-src:Zend/tests/new.phpt`\n"
+    );
+}
+
+const EXPECTED: &str = r#"# About this file.
+
+[[fail]]
+test = "php-src:Zend/tests/fixed.phpt"
+reason = "old"
+
+[[fail]]
+test = "php-src:Zend/tests/known.phpt"
+reason = "a reason"
+issue = "https://example.org/1"
+
+[[fail]]
+test = "php-src:Zend/tests/not_run.phpt"
+reason = "kept"
+"#;
+
+#[test]
+fn expect_updates_and_keeps_what_people_wrote() {
+    let work = tempfile::tempdir().unwrap();
+    let file = work.path().join("expected.toml");
+    fs::write(&file, EXPECTED).unwrap();
+    let name = file.to_str().unwrap();
+    // `unstable` fails in one of two runs.
+    let one = ["fixed pass", "known fail", "new timeout", "unstable pass", "x skip"];
+    let two = ["fixed skip", "known pass", "new timeout", "unstable crash", "x xpass"];
+    let one = results(work.path(), "1", "e", &one);
+    let two = results(work.path(), "2", "e", &two);
+    let update = || accord(&["expect", "--from", &one, "--from", &two, "--file", name]);
+
+    let output = update();
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    assert!(text(&output.stdout).ends_with(": 4 tests, 2 added, 1 removed\n"));
+    let entry =
+        |test, rest| format!("\n[[fail]]\ntest = \"php-src:Zend/tests/{test}.phpt\"\n{rest}");
+    let written = fs::read_to_string(&file).unwrap();
+    assert_eq!(
+        written,
+        [
+            "# About this file.\n".to_owned(),
+            entry("known", "reason = \"a reason\"\nissue = \"https://example.org/1\"\n"),
+            entry("new", "reason = \"not examined yet (timeout)\"\n"),
+            entry("not_run", "reason = \"kept\"\n"),
+            entry("unstable", "reason = \"not examined yet (crash)\"\n"),
+        ]
+        .concat()
+    );
+    update();
+    assert_eq!(fs::read_to_string(&file).unwrap(), written);
+}
+
+#[test]
+fn expect_check_is_the_gate() {
+    let work = tempfile::tempdir().unwrap();
+    let file = work.path().join("expected.toml");
+    fs::write(&file, EXPECTED).unwrap();
+    let check = |tests: &[&str], extra: &[&str]| {
+        let from = results(work.path(), "r", "e", tests);
+        let file = file.to_str().unwrap();
+        let args = ["expect", "--check", "--from", &from, "--file", file];
+        accord(&[&args, extra].concat())
+    };
+    assert!(check(&["known crash", "other skip"], &["--strict"]).status.success());
+
+    let stale = check(&["fixed pass", "known fail"], &[]);
+    assert!(stale.status.success());
+    let stale = text(&stale.stdout);
+    assert!(stale.contains("Stale expectations:\n\n- `php-src:Zend/tests/fixed.phpt`"), "{stale}");
+    assert!(!check(&["fixed pass", "known fail"], &["--strict"]).status.success());
+
+    for status in ["fail", "crash", "timeout", "harness-error"] {
+        let output = check(&[&format!("new {status}")], &[]);
+        assert_eq!(output.status.code(), Some(1));
+        let message = text(&output.stderr);
+        let line = format!("Unexpected failures:\n\n- `php-src:Zend/tests/new.phpt`: {status}\n");
+        assert!(message.contains(&line), "{message}");
+    }
+    assert_eq!(fs::read_to_string(&file).unwrap(), EXPECTED);
 }
