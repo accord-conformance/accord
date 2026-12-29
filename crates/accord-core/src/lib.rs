@@ -6,6 +6,8 @@ mod test_id;
 pub use schema::{Format, validate_json, validate_toml};
 pub use test_id::{InvalidTestId, TestId};
 
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 /// How far a test may be used to judge an engine (SPEC §3).
@@ -65,4 +67,17 @@ impl Status {
         Self::Crash,
         Self::HarnessError,
     ];
+
+    /// Whether the engine needs an entry in `expected.toml` (SPEC §5). An invalid SKIPIF or CLEAN
+    /// is the engine's failure too, because the engine runs them.
+    pub fn is_failure(self) -> bool {
+        matches!(self, Self::Fail | Self::Timeout | Self::Crash | Self::HarnessError)
+    }
+}
+
+/// The name in result files.
+impl fmt::Display for Status {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.serialize(f)
+    }
 }

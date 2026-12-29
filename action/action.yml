@@ -1,0 +1,91 @@
+name: Accord
+description: Runs PHP's own tests on a PHP engine and checks the result against the failures that are already known.
+inputs:
+  engine:
+    description: The name of an engine in Accord, such as zphp, or the path of an engine.toml. expected.toml must be next to it.
+    required: true
+  binary:
+    description: The engine's program, if it is already built. Otherwise Accord builds the commit that engine.toml names.
+  corpus:
+    description: The tests to run. Only php-src is available.
+    default: php-src
+  filter:
+    description: Run only tests whose ID matches, such as php-src:Zend/tests/**.
+  strict:
+    description: Set to true to fail also when a test passes that expected.toml lists.
+    default: "false"
+outputs:
+  results:
+    description: The path of the result file.
+    value: ${{ steps.run.outputs.results }}
+runs:
+  using: composite
+  steps:
+    - name: Prepare
+      id: prepare
+      shell: bash
+      env:
+        ACCORD: ${{ github.action_path }}/..
+        ENGINE: ${{ inputs.engine }}
+        BINARY: ${{ inputs.binary }}
+        CORPUS: ${{ inputs.corpus }}
+      run: |
+        if [ "$CORPUS" != php-src ]; then
+          echo "::error::Unknown corpus: $CORPUS"
+          exit 1
+        fi
+        config=$ENGINE
+        [ -f "$config" ] || config=$ACCORD/engines/$ENGINE/engine.toml
+        if [ ! -f "$config" ]; then
+          echo "::error::There is no engine $ENGINE"
+          exit 1
+        fi
+        config=$(realpath "$config")
+        name=$(sed -n 's/^name = "\(.*\)"$/\1/p' "$config")
+        printf 'config=%s\nname=%s\n' "$config" "$name" >> "$GITHUB_OUTPUT"
+        setup=$(dirname "$config")/setup.sh
+        if [ -z "$BINARY" ] && [ -f "$setup" ]; then
+          sudo sh "$setup"
+        fi
+        cd "$ACCORD"
+        rustup toolchain install
+        cargo build --release --locked -p accord-cli
+    - name: Run the tests
+      id: run
+      shell: bash
+      env:
+        ACCORD: ${{ github.action_path }}/..
+        CONFIG: ${{ steps.prepare.outputs.config }}
+        BINARY: ${{ inputs.binary }}
+        FILTER: ${{ inputs.filter }}
+      run: |
+        results=$RUNNER_TEMP/accord/results.json
+        mkdir -p "$RUNNER_TEMP/accord"
+        args=(--engine "$CONFIG" --corpus-dir "$RUNNER_TEMP/accord/php-src" --engine-cache "$RUNNER_TEMP/accord/engines" -o "$results")
+        if [ -n "$BINARY" ]; then args+=(--binary "$BINARY"); fi
+        if [ -n "$FILTER" ]; then args+=(--filter "$FILTER"); fi
+        # php-src has tests that send signals. An engine that gets the process ID wrong can send them to
+        # every process of the user, so the tests have a user of their own. It shares the group, so
+        # that it can read the engine.
+        id accord-tests > /dev/null 2>&1 || sudo useradd --system --no-user-group --gid "$(id -g)" accord-tests
+        sudo env PATH="$PATH" HOME="$HOME" "$ACCORD/target/release/accord" run "${args[@]}" \
+          --user "$(id -u accord-tests):$(id -g)" | tee -a "$GITHUB_STEP_SUMMARY"
+        sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/accord" "$HOME/.cargo"
+        echo "results=$results" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v7
+      with:
+        name: accord-${{ steps.prepare.outputs.name }}
+        path: ${{ steps.run.outputs.results }}
+    - name: Compare with the known failures
+      shell: bash
+      env:
+        ACCORD: ${{ github.action_path }}/..
+        CONFIG: ${{ steps.prepare.outputs.config }}
+        RESULTS: ${{ steps.run.outputs.results }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        args=(--check --from "$RESULTS" --file "$(dirname "$CONFIG")/expected.toml")
+        if [ "$STRICT" = true ]; then args+=(--strict); fi
+        "$ACCORD/target/release/accord" expect "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/accord/gate.md"
+        # GitHub limits a summary to 1 MiB.
+        head -n 500 "$RUNNER_TEMP/accord/gate.md" >> "$GITHUB_STEP_SUMMARY"

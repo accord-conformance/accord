@@ -8,9 +8,11 @@ reproducible results at <https://accord-conformance.github.io/results/>.
 
 ## Status
 
-Milestone M1: Accord runs php-src's command-line tests on the reference engine, and its
-results match php-src's own `run-tests.php`. See [the comparison](docs/runner-deviations.md).
-Adapters for other engines are next (M2). Tests that need CGI are not supported yet.
+Milestone M2: every night, Accord runs php-src's command-line tests on [php-rust](engines/php-rust),
+[zphp](engines/zphp) and the reference engine, [Zend](engines/zend). On Zend, its results match
+php-src's own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are next (M3):
+until then, a failure can also mean that a test checks something specific to Zend. Tests that need
+CGI are not supported yet.
 
 ## Running tests
 
@@ -18,14 +20,65 @@ Adapters for other engines are next (M2). Tests that need CGI are not supported 
         --filter 'php-src:Zend/tests/**' -o results.json
 
 This checks out the newest php-src release into `corpus/php-src`, builds the engine into
-`target/engines` the first time, and runs the tests. Building Zend PHP needs the packages listed in
-[`engines/zend/build.sh`](engines/zend/build.sh). Without `--filter`, every test runs.
+`target/engines` the first time, and runs the tests. Building Zend PHP needs packages, which
+[`engines/zend/setup.sh`](engines/zend/setup.sh) installs on Ubuntu. Without `--filter`, every test runs.
 
 - `--binary <program>` uses a program that is already built.
 - `--php-src <tag>` uses an older release, to reproduce a result.
 
 **Tests are programs that run with your permissions.** Use a container or a spare user account, and
-do not run them as root, because some tests behave differently then.
+do not run them as root, because some tests behave differently then. Some tests send signals, and an
+engine that gets one of them wrong can end all your processes, including Accord. To prevent that, start
+Accord as root and let it run the tests as a user that has no other processes. That user must be able
+to read the engine.
+
+    sudo useradd --system accord-tests
+    sudo target/release/accord run --user "$(id -u accord-tests):$(id -g accord-tests)" \
+        --engine engines/zphp/engine.toml
+
+To see what differs between two result files, of two engines or two runs:
+
+    cargo run --release -p accord-cli -- compare a.json b.json
+
+## Known failures
+
+`engines/<name>/expected.toml` lists the tests that an engine is known to fail. To update it:
+
+    cargo run --release -p accord-cli -- expect --from results.json
+
+This adds the tests that failed (`fail`, `crash`, `timeout` or `harness-error`), removes those that no
+longer do, and keeps the reasons and links of the others. Listed tests that did not run stay in the
+file. Repeat `--from` with several runs to also list tests that fail only sometimes.
+
+With `--check`, the command changes nothing and fails if a test failed that is not listed. A listed
+test that passed is a warning, or an error with `--strict`.
+
+## Nightly run
+
+[`nightly.yml`](.github/workflows/nightly.yml) runs every engine on the newest php-src release, checks it
+against `expected.toml`, and compares it with Zend. The result files and the comparisons are attached
+to the workflow run. They are not sent to the results repository yet (M5).
+
+It runs the commit that `engine.toml` names. To test a newer version of an engine, change `rev` and
+update `expected.toml` in the same pull request. A new php-src release can also turn the run red,
+because its new tests are not listed yet.
+
+## Using Accord in an engine's own CI
+
+    - uses: accord-conformance/accord/action@main
+      with:
+        engine: zphp
+        binary: zig-out/bin/zphp
+
+| Input | Meaning |
+|---|---|
+| `engine` | an engine in [`engines/`](engines), or the path of an `engine.toml` with `expected.toml` next to it |
+| `binary` | the program to test; without it, Accord builds the commit in `engine.toml` |
+| `corpus` | `php-src`, the only one so far |
+| `filter` | run only tests whose ID matches |
+| `strict` | `true` to fail also when a listed test passes |
+
+The result file is attached to the workflow run, and its path is the output `results`.
 
 ## Daily php-src check
 
@@ -51,6 +104,8 @@ To run only the release check: `cargo run -p accord-cli -- corpus-update`
 `engines/<name>/engine.toml` describes how to get and run an engine (SPEC §6). `accord run` checks out
 `source.build.repo` at `rev` and runs `script`, which is next to `engine.toml`, in that directory.
 The script must install the engine into `$ACCORD_OUT`, so that `$ACCORD_OUT/<run.binary>` exists.
+`setup.sh`, also next to `engine.toml`, is optional: it installs what the build needs on Ubuntu, and only
+CI runs it. `[probe]` holds the commands that print the engine's extensions and version.
 `rev` is a commit. Only the reference engine uses `"corpus"`, the php-src commit under test.
 
 ## File formats

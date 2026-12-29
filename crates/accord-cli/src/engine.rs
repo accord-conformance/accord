@@ -43,6 +43,7 @@ struct Run {
 #[derive(Debug, Deserialize)]
 struct Probe {
     extensions: String,
+    version: Option<String>,
 }
 
 /// A probed engine and how a result file describes it.
@@ -65,7 +66,7 @@ impl Config {
     /// its program. The script runs in the source directory and installs into `$ACCORD_OUT`.
     pub fn build(&self, path: &Path, cache: &Path, corpus_commit: &str) -> Result<PathBuf> {
         let Some(build) = &self.source.build else {
-            return Err(format!("{}: engines from an image are planned for M2", path.display()));
+            return Err(format!("{}: engines from an image are not supported yet", path.display()));
         };
         let rev = if build.rev == "corpus" { corpus_commit } else { &build.rev };
         let dir = cache.join(&self.name).join(rev);
@@ -99,9 +100,10 @@ impl Config {
 
     pub fn probe(&self, binary: &Path) -> Result<Ready> {
         let binary = binary.canonicalize().map_err(at(binary))?;
-        // The probe names the program first, as in `php -m`.
-        let extensions = output(&binary, self.probe.extensions.split_whitespace().skip(1))?;
-        let version = output(&binary, ["-v"])?;
+        // A probe names the program first, as in `php -m`.
+        let probe = |command: &str| output(&binary, command.split_whitespace().skip(1));
+        let extensions = probe(&self.probe.extensions)?;
+        let version = probe(self.probe.version.as_deref().unwrap_or("php -v"))?;
         // `PHP 8.6.1 (cli) (built: …)`: the rest differs from build to build.
         let version = version.lines().next().unwrap_or_default();
         let version = version.split(" (").next().unwrap_or_default().trim();

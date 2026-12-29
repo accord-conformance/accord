@@ -21,9 +21,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - run: |
-          sudo apt-get update -q
-          sudo apt-get install -qy autoconf bison re2c libonig-dev libsqlite3-dev libxml2-dev zlib1g-dev
+      - run: sudo sh engines/zend/setup.sh
       - name: Run Accord
         shell: bash
         run: |

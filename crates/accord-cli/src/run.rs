@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use accord_core::{Status, TestId, Verdict};
-use accord_runner::{Options, Outcome};
+use accord_runner::{Options, Outcome, User};
 use regex::Regex;
 use serde::Serialize;
 
@@ -46,6 +46,9 @@ pub struct Args {
     /// Seconds before a test is stopped
     #[arg(long, default_value_t = 60)]
     timeout: u64,
+    /// Run the tests as this user, so that they cannot end Accord. Needs root
+    #[arg(long, value_name = "UID:GID", value_parser = user)]
+    user: Option<User>,
     /// Where php-src is checked out
     #[arg(long, default_value = "corpus/php-src")]
     corpus_dir: PathBuf,
@@ -127,7 +130,7 @@ pub fn run(args: &Args) -> Result<String> {
         .jobs
         .or_else(|| std::thread::available_parallelism().ok().map(Into::into))
         .unwrap_or(1);
-    let options = Options { jobs, timeout: Duration::from_secs(args.timeout) };
+    let options = Options { jobs, timeout: Duration::from_secs(args.timeout), user: args.user };
     eprintln!(
         "running {} tests from {} on {} ({})",
         tests.len(),
@@ -194,11 +197,7 @@ fn summary(outcomes: &[Outcome], engine: &str, release: &Release, path: &Path) -
     );
     out.push_str("| Status | Tests |\n|---|--:|\n");
     for (status, count) in counts {
-        let _ = writeln!(
-            out,
-            "| {} | {count} |",
-            serde_json::json!(status).as_str().unwrap_or_default()
-        );
+        let _ = writeln!(out, "| {status} | {count} |");
     }
     out.pop();
     out
@@ -245,6 +244,13 @@ fn find_tests(root: &Path, dir: &str, tests: &mut Vec<TestId>) -> Result<()> {
     Ok(())
 }
 
+fn user(text: &str) -> Result<User> {
+    let parse = |id: &str| id.parse().ok().filter(|id| *id != 0);
+    let ids = text.split_once(':').and_then(|(id, group)| Some((parse(id)?, parse(group)?)));
+    let (id, group) = ids.ok_or("expected two numbers other than 0, such as 1000:1000")?;
+    Ok(User { id, group })
+}
+
 /// `**` matches any text, `*` and `?` do not match `/`.
 fn glob(pattern: &str) -> Result<Regex> {
     let text = regex::escape(pattern)
@@ -284,6 +290,14 @@ mod tests {
         assert!(matches("php-src:Zend/tests/gc_*.phpt", "php-src:Zend/tests/gc_1.phpt"));
         assert!(!matches("php-src:Zend/tests/*", "php-src:Zend/tests/gc/a.phpt"));
         assert!(!matches("php-src:Zend/tests/a.phpt", "php-src:Zend/tests/aXphpt"));
+    }
+
+    #[test]
+    fn users() {
+        assert_eq!(user("1000:100"), Ok(User { id: 1000, group: 100 }));
+        for text in ["", "1000", "0:0", "1000:0", "a:b"] {
+            assert!(user(text).is_err(), "{text}");
+        }
     }
 
     #[test]

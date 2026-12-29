@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
@@ -16,6 +17,13 @@ use crate::sandbox::Sandbox;
 use crate::{Engine, Options};
 
 const MAX_DIFF: usize = 8 << 10;
+
+/// Memory that one process may allocate, in KiB. `sapi/cli/tests/upload_2G.phpt` needs over 2 GiB.
+/// Other tests ask for as much as they can get, and an engine without a working `memory_limit`
+/// would use up the machine.
+const MAX_MEMORY: usize = 3 << 20;
+
+const SIGTERM: i32 = 15;
 
 /// Variables that SKIPIF and CLEAN must not see (lines 2338-2343 and 2764-2769).
 const REQUEST_VARIABLES: [&str; 4] =
@@ -109,7 +117,8 @@ impl Run<'_> {
         }
 
         // Lines 2516-2539 and 2648-2652.
-        fs::write(&file, test.get("FILE").unwrap_or_default()).map_err(|e| e.to_string())?;
+        let code = test.get("FILE").unwrap_or_default();
+        self.sandbox.write(&file, code).map_err(|e| e.to_string())?;
         set(&mut env, "REDIRECT_STATUS", "1");
         set(&mut env, "REQUEST_METHOD", "GET");
         for name in ["PATH_TRANSLATED", "SCRIPT_FILENAME"] {
@@ -123,26 +132,8 @@ impl Run<'_> {
 
         let mut arguments = self.arguments(&ini);
         arguments.extend(["-f".into(), file.into()]);
-        let mut command = match test.get("ARGS") {
-            None => {
-                let mut command = Command::new(&self.engine.binary);
-                command.args(arguments);
-                command
-            }
-            // The shell splits the raw text of ARGS, as in lines 2669-2673.
-            Some(text) => {
-                let mut script = b"exec \"$@\" -- ".to_vec();
-                script.extend_from_slice(text);
-                let mut command = Command::new("/bin/sh");
-                command
-                    .arg("-c")
-                    .arg(OsString::from_vec(script))
-                    .arg("sh")
-                    .arg(&self.engine.binary);
-                command.args(arguments);
-                command
-            }
-        };
+        let mut command = self.command(test.get("ARGS"));
+        command.args(arguments);
         let input = test.get("STDIN").unwrap_or_default();
         let output = self.execute(&mut command, &env, input, capture(test))?;
 
@@ -181,9 +172,7 @@ impl Run<'_> {
             }
             return Ok((report, false));
         }
-        // Temporary paths differ in every run, and results should not.
-        let actual = replace(&actual, &self.sandbox.tmp.to_string_lossy(), Path::new("{TMP}"));
-        let actual = replace(&actual, &self.sandbox.root.to_string_lossy(), Path::new("{ROOT}"));
+        let actual = self.hide_paths(&actual);
         report.note = Some(diff(expected, &actual));
         report.status = if expected_failure {
             Status::Xfail
@@ -194,7 +183,9 @@ impl Run<'_> {
         } else {
             Status::Fail
         };
-        Ok((report, test.is_flaky() || is_flaky_output(&actual)))
+        // A test that runs at the same time may send SIGTERM to every process it can reach.
+        let ended = output.signal() == Some(SIGTERM);
+        Ok((report, ended || test.is_flaky() || is_flaky_output(&actual)))
     }
 
     /// `<test>.php`, `<test>.skip.php` or `<test>.clean.php` next to the test.
@@ -206,6 +197,19 @@ impl Run<'_> {
         let mut arguments: Vec<OsString> = self.engine.args.iter().map(Into::into).collect();
         arguments.extend(ini.arguments(&self.engine.ini_flag));
         arguments
+    }
+
+    /// The engine, started by a shell that limits its memory and splits the raw text of ARGS, as in
+    /// lines 2669-2673.
+    fn command(&self, args: Option<&[u8]>) -> Command {
+        let mut script = format!("ulimit -d {MAX_MEMORY}; exec \"$@\"").into_bytes();
+        if let Some(args) = args {
+            script.extend_from_slice(b" -- ");
+            script.extend_from_slice(args);
+        }
+        let mut command = Command::new("/bin/sh");
+        command.arg("-c").arg(OsString::from_vec(script)).arg("sh").arg(&self.engine.binary);
+        command
     }
 
     /// The same small environment on every machine (SPEC §7), then ENV (lines 2201-2220).
@@ -266,7 +270,7 @@ impl Run<'_> {
         skip: bool,
     ) -> Result<Vec<u8>, String> {
         let file = self.file(extension);
-        fs::write(&file, code).map_err(|e| e.to_string())?;
+        self.sandbox.write(&file, code).map_err(|e| e.to_string())?;
         let mut ini = ini.clone();
         ini.merge(b"opcache.file_cache=\nopcache.file_cache_only=0");
         let mut env = env.clone();
@@ -277,7 +281,7 @@ impl Run<'_> {
             ini.merge(b"display_errors=1\ndisplay_startup_errors=0");
             set(&mut env, "TEST_PHP_EVALUATING_SKIPIF", "1");
         }
-        let mut command = Command::new(&self.engine.binary);
+        let mut command = self.command(None);
         command.args(self.arguments(&ini)).arg("-f").arg(&file);
         let capture = Capture { stdin: true, stdout: true, stderr: false };
         let output = self.execute(&mut command, &env, b"", capture)?;
@@ -289,7 +293,14 @@ impl Run<'_> {
         } else if output.status.is_none() {
             data.extend_from_slice(b"\n ** ERROR: process timed out **\n");
         }
-        Ok(trim(&data).to_vec())
+        Ok(self.hide_paths(trim(&data)))
+    }
+
+    /// Temporary paths differ in every run, and results should not.
+    fn hide_paths(&self, output: &[u8]) -> Vec<u8> {
+        let output = replace(output, &self.sandbox.tmp.to_string_lossy(), Path::new("{TMP}"));
+        let output = replace(&output, &self.sandbox.root.to_string_lossy(), Path::new("{ROOT}"));
+        replace(&output, &self.sandbox.shared.to_string_lossy(), Path::new("{ROOT}"))
     }
 
     fn execute(
@@ -300,6 +311,9 @@ impl Run<'_> {
         capture: Capture,
     ) -> Result<Output, String> {
         command.env_clear().envs(env).current_dir(&self.sandbox.root);
+        if let Some(user) = self.options.user {
+            command.uid(user.id).gid(user.group);
+        }
         exec::run(command, input, capture, self.options.timeout)
             .map_err(|e| format!("cannot run {}: {e}", self.engine.binary.display()))
     }

@@ -42,7 +42,7 @@ impl Corpus {
         fs::set_permissions(&binary, Permissions::from_mode(0o755)).unwrap();
         let extensions = BTreeSet::from(["standard".to_owned()]);
         let engine = Engine { binary, args: vec![], ini_flag: "-d".to_owned(), extensions };
-        let options = Options { jobs: 4, timeout: Duration::from_secs(2) };
+        let options = Options { jobs: 4, timeout: Duration::from_secs(2), user: None };
         let ids =
             names.iter().map(|n| format!("php-src:Zend/tests/{n}").parse().unwrap()).collect();
         run(&engine, &options, &self.0.path().join("corpus"), ids, |_| {}).unwrap()
@@ -116,6 +116,8 @@ fn a_failure_has_a_diff_and_an_exit_code() {
 fn a_diff_has_no_temporary_paths() {
     let outcome = one("--FILE--\necho $file $TMPDIR\n--EXPECT--\n");
     assert!(outcome.diff.unwrap().ends_with("+{ROOT}/Zend/tests/a.php {TMP}\n"));
+    let outcome = one("--SKIPIF--\necho oops $TMPDIR\n--FILE--\n--EXPECT--\n");
+    assert_eq!(outcome.diff.unwrap(), "invalid output from SKIPIF: oops {TMP}");
 }
 
 #[test]
@@ -140,6 +142,15 @@ fn a_flaky_test_gets_one_retry_in_a_fresh_directory() {
 }
 
 #[test]
+fn a_terminated_test_gets_one_retry() {
+    let corpus = Corpus::new();
+    let marker = corpus.0.path().join("marker");
+    let file = format!("[ -e {m} ] || {{ touch {m}; kill $$; }}; echo a", m = marker.display());
+    corpus.add("a.phpt", &format!("--TEST--\n--FILE--\n{file}\n--EXPECT--\na\n"));
+    assert_eq!(corpus.run(&["a.phpt"])[0].status, Status::Pass);
+}
+
+#[test]
 fn conflicting_tests_do_not_overlap_and_outcomes_are_sorted() {
     let corpus = Corpus::new();
     let lock = corpus.0.path().join("lock");
@@ -152,4 +163,12 @@ fn conflicting_tests_do_not_overlap_and_outcomes_are_sorted() {
     let outcomes = corpus.run(&names);
     assert!(outcomes.iter().all(|o| o.status == Status::Pass), "{outcomes:?}");
     assert!(outcomes.is_sorted_by(|a, b| a.test < b.test));
+}
+
+#[test]
+fn memory_is_limited() {
+    for sections in ["--FILE--\nulimit -d\n", "--ARGS--\na\n--FILE--\nulimit -d\n"] {
+        let outcome = one(&format!("{sections}--EXPECT--\n3145728\n"));
+        assert_eq!(outcome.status, Status::Pass, "{outcome:?}");
+    }
 }

@@ -1,0 +1,5 @@
+# Tests that this engine is known to fail (SPEC §5). Maintained with `accord expect`, see README.md.
+
+[[fail]]
+test = "php-src:ext/pdo_pgsql/tests/transations_deprecations.phpt"
+reason = "needs the pdo_pgsql extension but does not declare it, so it also fails with run-tests.php"

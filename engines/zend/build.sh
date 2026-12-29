@@ -1,7 +1,6 @@
 #!/bin/sh
 # Builds the reference engine. Runs in a php-src checkout and installs into $ACCORD_OUT.
-# Packages for Debian and Ubuntu: autoconf bison re2c gcc make pkg-config libonig-dev
-# libsqlite3-dev libxml2-dev zlib1g-dev
+# setup.sh installs what this needs on Ubuntu.
 set -eu
 ./buildconf --force
 ./configure --prefix="$ACCORD_OUT" --disable-cgi --disable-phpdbg \

@@ -34,7 +34,7 @@ pub fn run(
     tests: Vec<TestId>,
     progress: impl Fn(&Outcome) + Sync,
 ) -> io::Result<Vec<Outcome>> {
-    let support = Support::new(corpus)?;
+    let support = Support::new(corpus, options.user)?;
     let mut directories = HashMap::new();
     let jobs = tests.into_iter().enumerate().map(|(number, id)| {
         let path = corpus.join(id.path());
