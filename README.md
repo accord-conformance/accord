@@ -64,6 +64,16 @@ that may be of that kind, with the heuristics of SPEC §3:
 [The candidates in php-8.6.1](docs/classification-candidates/php-8.6.1.md) come from this command and
 [the results of 2026-12-29](https://github.com/accord-conformance/results/tree/main/submissions). The list
 excludes nothing: a test stays in the score until a reviewed entry in `classification/` says otherwise.
+Each `.toml` file there can hold many entries:
+
+    [[entry]]
+    match = "php-src:Zend/tests/partial_application/pipe_optimization_*.phpt"
+    verdict = "zend-artifact" # or "normative", to keep the tests in the score and off the list
+    rationale = "compares Zend's compiled code"
+
+`accord run` writes these verdicts into its results. `accord classify --check` finds entries that
+contradict each other or match no test, and runs on every pull request that changes them.
+SPEC §2 says who may approve one.
 
 ## Nightly run
 

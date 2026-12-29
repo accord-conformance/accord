@@ -1,6 +1,7 @@
 # `zend-artifact` candidates in php-8.6.1
 
-1520 of 24082 tests match a heuristic of SPEC §3. A match is only a suggestion: a test can use a
+1520 of 24082 tests match a heuristic of SPEC §3 and have no reviewed verdict. 0 more match and
+are reviewed. A match is only a suggestion: a test can use a
 listed setting or function and still check behavior that every engine should have. Each candidate
 is scored until an entry in `classification/` that people have reviewed says otherwise.
 

@@ -61,7 +61,7 @@ runs:
       run: |
         results=$RUNNER_TEMP/accord/results.json
         mkdir -p "$RUNNER_TEMP/accord"
-        args=(--engine "$CONFIG" --corpus-dir "$RUNNER_TEMP/accord/php-src" --engine-cache "$RUNNER_TEMP/accord/engines" -o "$results")
+        args=(--engine "$CONFIG" --corpus-dir "$RUNNER_TEMP/accord/php-src" --engine-cache "$RUNNER_TEMP/accord/engines" --classification "$ACCORD/classification" -o "$results")
         if [ -n "$BINARY" ]; then args+=(--binary "$BINARY"); fi
         if [ -n "$FILTER" ]; then args+=(--filter "$FILTER"); fi
         # php-src has tests that send signals. An engine that gets the process ID wrong can send them to
