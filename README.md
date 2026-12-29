@@ -10,9 +10,9 @@ reproducible results at <https://accord-conformance.github.io/results/>.
 
 Milestone M2: every night, Accord runs php-src's command-line tests on [php-rust](engines/php-rust),
 [zphp](engines/zphp) and the reference engine, [Zend](engines/zend). On Zend, its results match php-src's
-own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are in progress (M3), with
-[a list of candidates](docs/classification-candidates/php-8.6.1.md) to review: until then, a failure can
-also mean that a test checks something specific to Zend. Tests that need CGI are not supported yet.
+own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are in progress (M3): those for
+`Zend/tests` are in [`classification/`](classification), and [the other candidates](docs/classification-candidates/php-8.6.1.md)
+are still to be reviewed. Until then, a failure can also mean that a test checks something specific to Zend. Tests that need CGI are not supported yet.
 
 ## Running tests
 

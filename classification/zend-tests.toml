@@ -1,0 +1,1011 @@
+# Reviewed verdicts for the candidates in Zend/tests of php-8.6.1 (SPEC §2, interim rule).
+
+[[entry]]
+match = "php-src:Zend/tests/ArrayAccess/bug63217.phpt"
+verdict = "normative"
+rationale = "Checks that numeric string offsets stay strings. An ordinary rule, with or without OPcache."
+
+[[entry]]
+match = "php-src:Zend/tests/GHSA-8mjj-2r7p-4hg2.phpt"
+verdict = "zend-artifact"
+rationale = "Whether memory runs out here depends on how Zend rounds up its allocations: 3 MiB of strings under a 4 MiB limit."
+
+[[entry]]
+match = "php-src:Zend/tests/arginfo_zpp_mismatch.phpt"
+verdict = "zend-artifact"
+rationale = "Calls every built-in function with nulls, to find mismatches between two of Zend's own descriptions of its functions. For other engines it is only a crash test."
+
+[[entry]]
+match = "php-src:Zend/tests/arginfo_zpp_mismatch_strict.phpt"
+verdict = "zend-artifact"
+rationale = "Calls every built-in function with nulls, to find mismatches between two of Zend's own descriptions of its functions. For other engines it is only a crash test."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/016_custom_attribute_validation.phpt"
+verdict = "zend-artifact"
+rationale = "Checks an attribute that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/constants/ast_export.phpt"
+verdict = "zend-artifact"
+rationale = "Prints source code back from Zend's syntax tree."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/constants/repeatable-internal.phpt"
+verdict = "zend-artifact"
+rationale = "Checks an attribute that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/delayed_target_validation/opcache_validator_errors.phpt"
+verdict = "zend-artifact"
+rationale = "The code comes from a file that only OPcache preloading loads. Without OPcache the test cannot work."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/nodiscard/006.phpt"
+verdict = "zend-artifact"
+rationale = "Checks the #[\\NoDiscard] warning, but with Zend's execution function replaced. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/nodiscard/007.phpt"
+verdict = "zend-artifact"
+rationale = "Prints Zend's internal calls."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/nodiscard/009.phpt"
+verdict = "zend-artifact"
+rationale = "Calls a function that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/attributes/nodiscard/010.phpt"
+verdict = "zend-artifact"
+rationale = "Calls a function that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/backtrace/bug_debug_backtrace_replace_zend_execute_ex.phpt"
+verdict = "zend-artifact"
+rationale = "Repeats an ordinary backtrace test with Zend's execution function replaced."
+
+[[entry]]
+match = "php-src:Zend/tests/bug30820.phpt"
+verdict = "normative"
+rationale = "Checks the notice for reading a static property through an object."
+
+[[entry]]
+match = "php-src:Zend/tests/bug55156.phpt"
+verdict = "normative"
+rationale = "Checks which doc comments reflection returns. All three engines pass."
+
+[[entry]]
+match = "php-src:Zend/tests/bug60825.phpt"
+verdict = "normative"
+rationale = "Checks require_once with an object that turns into a string. The reference count may be any number."
+
+[[entry]]
+match = "php-src:Zend/tests/bug78335_2.phpt"
+verdict = "zend-artifact"
+rationale = "Checks for a leak in a class of the extension."
+
+[[entry]]
+match = "php-src:Zend/tests/bug79514.phpt"
+verdict = "zend-artifact"
+rationale = "Expects exactly the same memory use before and after an include. SPEC §3 names exact memory use as internal to Zend."
+
+[[entry]]
+match = "php-src:Zend/tests/call_to_deprecated_function_args.phpt"
+verdict = "zend-artifact"
+rationale = "Checks calling a deprecated function whose warning is turned into an error. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/class_alias/bug54268.phpt"
+verdict = "normative"
+rationale = "Endless recursion must end in a memory error, not in a crash."
+
+[[entry]]
+match = "php-src:Zend/tests/clone/gh25788.phpt"
+verdict = "zend-artifact"
+rationale = "Needs the opcache extension, and checks a bug inside it: memory corruption in the JIT compiler."
+
+[[entry]]
+match = "php-src:Zend/tests/closures/gh19653_3.phpt"
+verdict = "zend-artifact"
+rationale = "Uses a method that the extension creates while running."
+
+[[entry]]
+match = "php-src:Zend/tests/compound_assign_failure.phpt"
+verdict = "normative"
+rationale = "Checks that a variable keeps its value when an assignment such as += fails."
+
+[[entry]]
+match = "php-src:Zend/tests/concat/bug79836.phpt"
+verdict = "normative"
+rationale = "Checks how often an output callback runs. All three engines pass."
+
+[[entry]]
+match = "php-src:Zend/tests/concat/bug79836_1.phpt"
+verdict = "normative"
+rationale = "Checks that joining strings survives a callback that changes them. All three engines pass."
+
+[[entry]]
+match = "php-src:Zend/tests/constants/class_constants_005.phpt"
+verdict = "normative"
+rationale = "Checks a constant's value. All three engines pass."
+
+[[entry]]
+match = "php-src:Zend/tests/constants/const_deprecation.phpt"
+verdict = "zend-artifact"
+rationale = "Reads a deprecated constant that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/constants/gh18463-class-constant.phpt"
+verdict = "zend-artifact"
+rationale = "Reads a deprecated constant that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/constexpr/constant_expressions_classes.phpt"
+verdict = "normative"
+rationale = "Checks autoloading in constant expressions. Ordinary PHP, and all three engines pass."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/cases-refcount.phpt"
+verdict = "zend-artifact"
+rationale = "The reference count is what the test checks."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/comparison-internal.phpt"
+verdict = "zend-artifact"
+rationale = "Checks enums that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/gh10346.phpt"
+verdict = "zend-artifact"
+rationale = "Prints the calls that Zend's observer sees."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/implements-internal.phpt"
+verdict = "zend-artifact"
+rationale = "Checks enums that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/instanceof-backed-enum.phpt"
+verdict = "zend-artifact"
+rationale = "Checks that enums with values implement BackedEnum, for ordinary enums too. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/instanceof-unitenum.phpt"
+verdict = "zend-artifact"
+rationale = "Checks that enums implement UnitEnum, for ordinary enums too. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/internal_enums.phpt"
+verdict = "zend-artifact"
+rationale = "Checks enums that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/internal_enums_strict_types.phpt"
+verdict = "zend-artifact"
+rationale = "Checks enums that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/no-clone-internal.phpt"
+verdict = "zend-artifact"
+rationale = "Checks enums that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/no-dynamic-properties-internal.phpt"
+verdict = "zend-artifact"
+rationale = "Checks enums that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/enum/unserialize-refcount.phpt"
+verdict = "zend-artifact"
+rationale = "The reference counts are what the test checks."
+
+[[entry]]
+match = "php-src:Zend/tests/exceptions/bug78239.phpt"
+verdict = "zend-artifact"
+rationale = "Uses a deprecated __toString() that only the extension's class has."
+
+[[entry]]
+match = "php-src:Zend/tests/first_class_callable/constexpr/gh22782.phpt"
+verdict = "zend-artifact"
+rationale = "The code comes from a file that only OPcache preloading loads. Without OPcache the test cannot work."
+
+[[entry]]
+match = "php-src:Zend/tests/function_arguments/sensitive_parameter_value.phpt"
+verdict = "normative"
+rationale = "Checks that a secret never shows in dumps. The reference count may be any number."
+
+[[entry]]
+match = "php-src:Zend/tests/gc/gc_037.phpt"
+verdict = "zend-artifact"
+rationale = "Prints Zend's exact counters, such as a threshold of 10001 and a buffer of 16384."
+
+[[entry]]
+match = "php-src:Zend/tests/gc/gc_045.phpt"
+verdict = "zend-artifact"
+rationale = "Expects exactly 10 collector runs and 25,000 collected objects."
+
+[[entry]]
+match = "php-src:Zend/tests/gc/gc_049.phpt"
+verdict = "zend-artifact"
+rationale = "Expects Zend's collector to run a second time after destructors, in a fixed order."
+
+[[entry]]
+match = "php-src:Zend/tests/gc_054.phpt"
+verdict = "zend-artifact"
+rationale = "Fills Zend's garbage buffer to its exact threshold, so that a collection starts in the middle of the loop."
+
+[[entry]]
+match = "php-src:Zend/tests/gh10072-2.phpt"
+verdict = "zend-artifact"
+rationale = "Replaces the function that runs Zend's instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/gh10072.phpt"
+verdict = "zend-artifact"
+rationale = "Replaces the function that runs Zend's instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/gh10469.phpt"
+verdict = "zend-artifact"
+rationale = "Reads Zend's internal copy of open_basedir."
+
+[[entry]]
+match = "php-src:Zend/tests/gh12366.phpt"
+verdict = "zend-artifact"
+rationale = "Needs the opcache extension, and checks a bug inside it: a file that doesn't go into shared memory."
+
+[[entry]]
+match = "php-src:Zend/tests/gh13670_001.phpt"
+verdict = "zend-artifact"
+rationale = "Counts how often Zend's collector ran after its threshold was passed. PHP does not promise a number."
+
+[[entry]]
+match = "php-src:Zend/tests/gh13670_002.phpt"
+verdict = "zend-artifact"
+rationale = "Counts how often Zend's collector ran after its threshold was passed. PHP does not promise a number."
+
+[[entry]]
+match = "php-src:Zend/tests/gh13670_003.phpt"
+verdict = "zend-artifact"
+rationale = "Counts how often Zend's collector ran after its threshold was passed. PHP does not promise a number."
+
+[[entry]]
+match = "php-src:Zend/tests/gh14626.phpt"
+verdict = "zend-artifact"
+rationale = "Checks a function of Zend's memory manager."
+
+[[entry]]
+match = "php-src:Zend/tests/gh18756.phpt"
+verdict = "zend-artifact"
+rationale = "Checks a function of Zend's memory manager."
+
+[[entry]]
+match = "php-src:Zend/tests/gh19543-001.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how Zend's collector treats an internal kind of weak map."
+
+[[entry]]
+match = "php-src:Zend/tests/gh19543-002.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how Zend's collector treats an internal kind of weak map."
+
+[[entry]]
+match = "php-src:Zend/tests/gh8548.phpt"
+verdict = "zend-artifact"
+rationale = "Expects exactly the same memory use after 1,000 rounds. An engine that frees memory later would fail without a leak."
+
+[[entry]]
+match = "php-src:Zend/tests/gh8548_2.phpt"
+verdict = "zend-artifact"
+rationale = "Expects exactly the same memory use after 1,000 rounds. An engine that frees memory later would fail without a leak."
+
+[[entry]]
+match = "php-src:Zend/tests/in-de-crement/decrement_with_castable_objects_no_subtraction.phpt"
+verdict = "zend-artifact"
+rationale = "Uses classes that convert to numbers, which PHP code itself can't define."
+
+[[entry]]
+match = "php-src:Zend/tests/in-de-crement/increment_with_castable_objects_no_addition.phpt"
+verdict = "zend-artifact"
+rationale = "Uses classes that convert to numbers, which PHP code itself can't define."
+
+[[entry]]
+match = "php-src:Zend/tests/inheritance/gh16508.phpt"
+verdict = "zend-artifact"
+rationale = "Needs the opcache extension, and checks a bug inside it: a missing line number for a cached class. The error message itself is ordinary PHP."
+
+[[entry]]
+match = "php-src:Zend/tests/inheritance/inherit_internal_static.phpt"
+verdict = "zend-artifact"
+rationale = "Extends a class that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/internal_class_variance.phpt"
+verdict = "zend-artifact"
+rationale = "Calls a method that only this extension's class has."
+
+[[entry]]
+match = "php-src:Zend/tests/lazy_objects/gh23842.phpt"
+verdict = "zend-artifact"
+rationale = "Needs the opcache extension, and checks a bug inside it: a constant that the cache had not resolved. The result itself is ordinary PHP."
+
+[[entry]]
+match = "php-src:Zend/tests/lazy_objects/init_trigger_debug_zval_dump.phpt"
+verdict = "zend-artifact"
+rationale = "Expects a reference count of exactly 2. The rule behind it, that a dump doesn't initialize a lazy object, is ordinary PHP."
+
+[[entry]]
+match = "php-src:Zend/tests/lazy_objects/oss_fuzz_536440507.phpt"
+verdict = "zend-artifact"
+rationale = "Needs the opcache extension, and checks a bug inside it: an internal check on cached classes."
+
+[[entry]]
+match = "php-src:Zend/tests/magic_methods/bug43450.phpt"
+verdict = "normative"
+rationale = "Allows 16 KiB of growth over 100,000 rounds, so it only finds a real leak. All three engines pass."
+
+[[entry]]
+match = "php-src:Zend/tests/magic_methods/bug73288.phpt"
+verdict = "normative"
+rationale = "Checks the error for an exception thrown in __clone(). Ordinary PHP."
+
+[[entry]]
+match = "php-src:Zend/tests/magic_methods/bug78973.phpt"
+verdict = "normative"
+rationale = "Checks the backtrace of a destructor that runs when a function ends."
+
+[[entry]]
+match = "php-src:Zend/tests/magic_methods/stringable_internal_class.phpt"
+verdict = "zend-artifact"
+rationale = "Checks a class that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/memory_limit_gc_cached_chunks.phpt"
+verdict = "zend-artifact"
+rationale = "Depends on the 2 MiB chunks and 4 KiB pages of Zend's memory manager."
+
+[[entry]]
+match = "php-src:Zend/tests/namespaces/ns_026.phpt"
+verdict = "normative"
+rationale = "Checks how names resolve when a class and a namespace share one. All three engines pass."
+
+[[entry]]
+match = "php-src:Zend/tests/offsets/internal_handlers.phpt"
+verdict = "zend-artifact"
+rationale = "Records which internal handlers Zend calls."
+
+[[entry]]
+match = "php-src:Zend/tests/offsets/internal_handlers_extended.phpt"
+verdict = "zend-artifact"
+rationale = "Records which internal handlers Zend calls."
+
+[[entry]]
+match = "php-src:Zend/tests/offsets/runtime_compile_time_offset_access.phpt"
+verdict = "normative"
+rationale = "Checks that array access gives the same result for constants and variables. Every engine should."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_SplFixedArray___unserialize.phpt"
+verdict = "zend-artifact"
+rationale = "Runs out of memory only if array elements are as large as Zend's. An engine with smaller values would finish normally."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_SplFixedArray___wakeup.phpt"
+verdict = "zend-artifact"
+rationale = "Runs out of memory only if array elements are as large as Zend's. An engine with smaller values would finish normally."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_SplFixedArray_copy_ctor.phpt"
+verdict = "zend-artifact"
+rationale = "Runs out of memory only if array elements are as large as Zend's. An engine with smaller values would finish normally."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_SplFixedArray_fromArray_002.phpt"
+verdict = "zend-artifact"
+rationale = "Runs out of memory only if array elements are as large as Zend's. An engine with smaller values would finish normally."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_after_main_script.phpt"
+verdict = "normative"
+rationale = "Exceeding the memory limit must end in a fatal error. The expected output has \"Done\" before it."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_error_get_last.phpt"
+verdict = "normative"
+rationale = "Fills memory without end, so any engine with a memory limit must stop, and checks error_get_last()."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_hard_limit_exceeded.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's allocator directly, and expects the process to be killed."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_soft_limit_in_callback.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's allocator directly."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_unserialize_007.phpt"
+verdict = "zend-artifact"
+rationale = "Runs out of memory only because Zend copies the 32 MiB class name. An engine that doesn't copy it would finish normally."
+
+[[entry]]
+match = "php-src:Zend/tests/oom_unserialize_008.phpt"
+verdict = "zend-artifact"
+rationale = "Runs out of memory only because Zend makes a second, lowercase copy of the class name."
+
+[[entry]]
+match = "php-src:Zend/tests/oss_fuzz_417078295.phpt"
+verdict = "zend-artifact"
+rationale = "Expects a reference count of exactly 2."
+
+[[entry]]
+match = "php-src:Zend/tests/overloaded_func_001.phpt"
+verdict = "zend-artifact"
+rationale = "Calls methods that only this extension's classes have."
+
+[[entry]]
+match = "php-src:Zend/tests/overloaded_func_002.phpt"
+verdict = "zend-artifact"
+rationale = "Calls a method that only this extension's class has."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/cache_freed_declaring_site_005.phpt"
+verdict = "normative"
+rationale = "Checks the results of many partial calls in included files. The output is ordinary PHP."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/const_arg_opt.phpt"
+verdict = "zend-artifact"
+rationale = "Checks which arguments Zend's optimizer removes from a closure."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/const_arg_opt_002.phpt"
+verdict = "normative"
+rationale = "Checks a type error under strict_types. The rule doesn't depend on the optimizer."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/const_arg_opt_003.phpt"
+verdict = "zend-artifact"
+rationale = "Stops early unless Zend's optimization was applied."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/const_arg_opt_004.phpt"
+verdict = "normative"
+rationale = "Checks how arguments are converted and counted. The rule doesn't depend on the optimizer."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/constexpr_015.phpt"
+verdict = "zend-artifact"
+rationale = "The code comes from a file that only OPcache preloading loads. Without OPcache the test cannot work."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/default_const_expr_shm.phpt"
+verdict = "normative"
+rationale = "Checks a call and a default value read by reflection. Both are the same without OPcache."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/map_ptr_last.phpt"
+verdict = "normative"
+rationale = "Written for a bug in Zend's shared memory, but the expected output is an ordinary call result."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/observers.phpt"
+verdict = "zend-artifact"
+rationale = "Prints the calls that Zend's observer sees."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_001.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_002.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_003.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_004.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_005.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_006.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_007.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_008.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_009.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_010.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_011.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_012.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_013.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_014.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/pipe_optimization_015.phpt"
+verdict = "zend-artifact"
+rationale = "Most of the expected output is Zend's compiled instructions."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/preloading.phpt"
+verdict = "zend-artifact"
+rationale = "The code comes from a file that only OPcache preloading loads. Without OPcache the test cannot work."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/references_004.phpt"
+verdict = "normative"
+rationale = "Mainly checks ordinary PHP. The expected output lists no bound variable for constant arguments, because Zend's optimizer removes them."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/variation_debug_001.phpt"
+verdict = "normative"
+rationale = "Checks how var_dump() shows a partial function. The arguments are chosen so that the optimizer can't change it."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/variation_debug_002.phpt"
+verdict = "normative"
+rationale = "Checks how var_dump() shows a partial built-in function. The arguments are chosen so that the optimizer can't change it."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/variation_variadics_001.phpt"
+verdict = "normative"
+rationale = "Mainly checks ordinary PHP. The expected output lists no bound variable for constant arguments, because Zend's optimizer removes them."
+
+[[entry]]
+match = "php-src:Zend/tests/partial_application/variation_variadics_002.phpt"
+verdict = "normative"
+rationale = "Mainly checks ordinary PHP. The expected output lists no bound variable for constant arguments, because Zend's optimizer removes them."
+
+[[entry]]
+match = "php-src:Zend/tests/property_hooks/backed_delegated_read_write.phpt"
+verdict = "zend-artifact"
+rationale = "Checks that a hook which calls itself without end is stopped, but expects Zend's stack size message. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/property_hooks/gh17376.phpt"
+verdict = "normative"
+rationale = "Checks when property hooks run. The JIT setting doesn't change the result."
+
+[[entry]]
+match = "php-src:Zend/tests/property_hooks/read_sibling_backing_value.phpt"
+verdict = "zend-artifact"
+rationale = "Checks that a hook which calls itself without end is stopped, but expects Zend's stack size message. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/property_hooks/virtual_read_write.phpt"
+verdict = "zend-artifact"
+rationale = "Checks that a hook which calls itself without end is stopped, but expects Zend's stack size message. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/return_types/inheritance006.phpt"
+verdict = "normative"
+rationale = "Checks return types in inherited methods. Ordinary PHP, with or without OPcache."
+
+[[entry]]
+match = "php-src:Zend/tests/return_types/inheritance007.phpt"
+verdict = "normative"
+rationale = "Checks return types in inherited methods. Ordinary PHP, with or without OPcache."
+
+[[entry]]
+match = "php-src:Zend/tests/return_types/inheritance008.phpt"
+verdict = "normative"
+rationale = "Checks return types in inherited methods. Ordinary PHP, with or without OPcache."
+
+[[entry]]
+match = "php-src:Zend/tests/return_types/inheritance009.phpt"
+verdict = "normative"
+rationale = "Checks return types in inherited methods. Ordinary PHP, with or without OPcache."
+
+[[entry]]
+match = "php-src:Zend/tests/return_types/internal_functions001.phpt"
+verdict = "zend-artifact"
+rationale = "Checks a check that only debug builds of Zend have."
+
+[[entry]]
+match = "php-src:Zend/tests/return_types/internal_functions002.phpt"
+verdict = "zend-artifact"
+rationale = "Calls a function that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/return_types/internal_functions003.phpt"
+verdict = "zend-artifact"
+rationale = "Calls a function that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/singleton_array.phpt"
+verdict = "zend-artifact"
+rationale = "Checks an internal way of creating arrays."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_001.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_002.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_003.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_004.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_005.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_006.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_007.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_008.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_009.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_010.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_011.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_012.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_013.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_014.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/stack_limit/stack_limit_015.phpt"
+verdict = "zend-artifact"
+rationale = "Checks Zend's limit on the size of the C stack."
+
+[[entry]]
+match = "php-src:Zend/tests/traits/bug69579.phpt"
+verdict = "zend-artifact"
+rationale = "Uses a trait that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/try/finally_interrupt_after_return.phpt"
+verdict = "zend-artifact"
+rationale = "Throws from an interrupt of Zend's virtual machine."
+
+[[entry]]
+match = "php-src:Zend/tests/try/finally_interrupt_after_return_generator.phpt"
+verdict = "zend-artifact"
+rationale = "Throws from an interrupt of Zend's virtual machine."
+
+[[entry]]
+match = "php-src:Zend/tests/try/finally_interrupt_after_return_nested.phpt"
+verdict = "zend-artifact"
+rationale = "Throws from an interrupt of Zend's virtual machine."
+
+[[entry]]
+match = "php-src:Zend/tests/type_declarations/typed_properties_095.phpt"
+verdict = "zend-artifact"
+rationale = "Checks typed properties of a class that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/type_declarations/typed_properties_101.phpt"
+verdict = "normative"
+rationale = "Checks how uninitialized properties are shown. The reference count may be any number."
+
+[[entry]]
+match = "php-src:Zend/tests/type_declarations/union_types/inheritance_internal.phpt"
+verdict = "zend-artifact"
+rationale = "Extends a class that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/type_declarations/union_types/internal_trait_use_typed_union.phpt"
+verdict = "zend-artifact"
+rationale = "Uses a trait that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/unified_arg_infos_001.phpt"
+verdict = "zend-artifact"
+rationale = "Shows a method that the extension creates while running."
+
+[[entry]]
+match = "php-src:Zend/tests/vm_interrupt_rearm.phpt"
+verdict = "zend-artifact"
+rationale = "Checks the interrupt flag of Zend's virtual machine."
+
+[[entry]]
+match = "php-src:Zend/tests/weakrefs/weakrefs_001.phpt"
+verdict = "normative"
+rationale = "Checks the basic behavior of WeakReference, although it also expects reference counts of exactly 2."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_alloc_realloc_shrink_boundary.phpt"
+verdict = "zend-artifact"
+rationale = "Checks the block sizes of Zend's memory manager."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/gh11876.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_binary_prefixes.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_error.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_hex_prefixes.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_ini_set_error.phpt"
+verdict = "zend-artifact"
+rationale = "Changes a setting that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_ini_setting_error.phpt"
+verdict = "zend-artifact"
+rationale = "Changes a setting that only the extension has."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_octal_prefixes.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_overflow.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_quantity_zero.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zend_ini/zend_ini_parse_uquantity_overflow.phpt"
+verdict = "zend-artifact"
+rationale = "Calls Zend's internal parser for sizes such as '2K'."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/bool_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/bool_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/bug70914.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/class-string_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/class-string_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/float_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/float_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/int_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/int_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/iterable_or_null.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/number_or_str_zpp_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/number_or_str_zpp_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/number_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/number_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_of_class_or_int_zpp_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_of_class_or_int_zpp_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_of_class_or_str_zpp_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_of_class_or_str_zpp_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_of_class_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_of_class_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_or_class_name_zpp_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_or_class_name_zpp_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_or_str_zpp_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_or_str_zpp_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/obj_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/object_of_class_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/object_of_class_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/object_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/object_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/resource_zpp_specifier_strict_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
+
+[[entry]]
+match = "php-src:Zend/tests/zpp/resource_zpp_specifier_weak_mode.phpt"
+verdict = "zend-artifact"
+rationale = "Checks how arguments of built-in functions are converted and rejected, but on functions that only the extension has. The rule itself is ordinary PHP, so it deserves a test of its own."
