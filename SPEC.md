@@ -159,7 +159,8 @@ ini_flag = "-d"     # how --INI-- entries are passed
 sapis = ["cli"]     # cli | cli-server | cgi
 
 [probe]
-extensions = "phpr -m"
+extensions = "phpr -m"       # split at spaces, without a shell
+# version = "phpr --version"   # default: "phpr -v"
 ```
 
 `expected.toml`

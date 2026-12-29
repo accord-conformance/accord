@@ -123,6 +123,12 @@
       ],
       "properties": {
         "extensions": {
+          "description": "Prints one extension per line, like \"php -m\". Split at spaces, without a shell.",
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "description": "Prints the engine's version. The default is \"-v\", like \"php -v\".",
           "type": "string",
           "minLength": 1
         }

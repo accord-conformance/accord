@@ -22,6 +22,7 @@ fn fixtures() {
     for (format, name, ext, problem) in [
         (Format::Engine, "engine", "toml", "/source/image"),
         (Format::Engine, "engine-build", "toml", "/source/build/rev"),
+        (Format::Engine, "engine-probe", "toml", "/probe/version"),
         (Format::Expected, "expected", "toml", "\"reason\" is a required property"),
         (Format::Divergences, "divergences", "toml", "/divergence/0/kind"),
         (Format::Classification, "classification", "toml", "\"refs\" is a required property"),
