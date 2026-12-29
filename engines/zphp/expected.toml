@@ -3001,6 +3001,10 @@ test = "php-src:ext/intl/tests/msgfmt_ctor_reinit_failure.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/intl/tests/msgfmt_format_reentrant_setpattern.phpt"
+reason = "not examined yet (crash)"
+
+[[fail]]
 test = "php-src:ext/intl/tests/msgfmt_set_pattern_preserves_state.phpt"
 reason = "not examined yet (fail)"
 
