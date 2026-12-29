@@ -140,6 +140,15 @@ fn a_flaky_test_gets_one_retry_in_a_fresh_directory() {
 }
 
 #[test]
+fn a_terminated_test_gets_one_retry() {
+    let corpus = Corpus::new();
+    let marker = corpus.0.path().join("marker");
+    let file = format!("[ -e {m} ] || {{ touch {m}; kill $$; }}; echo a", m = marker.display());
+    corpus.add("a.phpt", &format!("--TEST--\n--FILE--\n{file}\n--EXPECT--\na\n"));
+    assert_eq!(corpus.run(&["a.phpt"])[0].status, Status::Pass);
+}
+
+#[test]
 fn conflicting_tests_do_not_overlap_and_outcomes_are_sorted() {
     let corpus = Corpus::new();
     let lock = corpus.0.path().join("lock");
@@ -152,4 +161,12 @@ fn conflicting_tests_do_not_overlap_and_outcomes_are_sorted() {
     let outcomes = corpus.run(&names);
     assert!(outcomes.iter().all(|o| o.status == Status::Pass), "{outcomes:?}");
     assert!(outcomes.is_sorted_by(|a, b| a.test < b.test));
+}
+
+#[test]
+fn memory_is_limited() {
+    for sections in ["--FILE--\nulimit -d\n", "--ARGS--\na\n--FILE--\nulimit -d\n"] {
+        let outcome = one(&format!("{sections}--EXPECT--\n3145728\n"));
+        assert_eq!(outcome.status, Status::Pass, "{outcome:?}");
+    }
 }
