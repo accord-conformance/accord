@@ -11745,6 +11745,10 @@ test = "php-src:Zend/tests/zend_operators.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/bcmath/tests/bcmul_check_overflow.phpt"
+reason = "needs about 60 seconds, which is the time limit"
+
+[[fail]]
 test = "php-src:ext/bcmath/tests/bcround_precision_bounds.phpt"
 reason = "not examined yet (crash)"
 
