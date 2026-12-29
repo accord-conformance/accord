@@ -57,7 +57,8 @@ test that passed is a warning, or an error with `--strict`.
 
 [`nightly.yml`](.github/workflows/nightly.yml) runs every engine on the newest php-src release, checks it
 against `expected.toml`, and compares it with Zend. The result files and the comparisons are attached
-to the workflow run. They are not sent to the results repository yet (M5).
+to the workflow run. The [results repository](https://github.com/accord-conformance/results) collects them
+from there every day.
 
 It runs the commit that `engine.toml` names. To test a newer version of an engine, change `rev` and
 update `expected.toml` in the same pull request. A new php-src release can also turn the run red,
