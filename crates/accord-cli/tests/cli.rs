@@ -24,9 +24,9 @@ fn help_lists_every_command() {
 
 #[test]
 fn planned_commands_fail_clearly() {
-    let output = accord(&["classify", "--candidates"]);
+    let output = accord(&["report", "a.json"]);
     assert_eq!(output.status.code(), Some(2));
-    assert!(text(&output.stderr).contains("planned for M3"));
+    assert!(text(&output.stderr).contains("planned for M5"));
 }
 
 /// A small repository that stands in for php-src.
@@ -272,6 +272,50 @@ fn compare_lists_every_difference() {
          ## Only in A\n\n- `php-src:Zend/tests/gone.phpt`\n\n\
          ## Only in B\n\n- `php-src:Zend/tests/new.phpt`\n"
     );
+}
+
+#[test]
+fn classify_lists_candidates_with_their_results() {
+    let upstream = Upstream::new();
+    upstream.write("run-tests.php", "1");
+    let test = |extra: &str| format!("--TEST--\nt\n{extra}\n--EXPECT--\n");
+    upstream.write("Zend/tests/gc/a.phpt", &test("--FILE--\ngc_status(); memory_get_usage();"));
+    upstream.write("Zend/tests/plain.phpt", &test("--FILE--"));
+    upstream.write("ext/x/tests/b.phpt", &test("--INI--\nopcache.jit=1|2\n--FILE--"));
+    upstream.write("ext/x/tests/bad.phpt", "");
+    upstream.release("php-8.6.1");
+    let work = tempfile::tempdir().unwrap();
+    let path = |name: &str| work.path().join(name).to_str().unwrap().to_owned();
+    let run = results(work.path(), "r", "one", &["gc/a pass"]);
+    let repo = format!("file://{}", upstream.dir.path().display());
+    let classify = |extra: &[&str]| {
+        let mut args = vec!["classify", "--candidates", "--repo", &repo, "--php-src", "php-8.6.1"];
+        let dir = path("php-src");
+        args.extend(["--corpus-dir", &dir]);
+        args.extend(extra);
+        accord(&args)
+    };
+
+    let output = classify(&["--from", &run]);
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    let list = text(&output.stdout);
+    let link = "https://github.com/php/php-src/blob/php-8.6.1";
+    for part in [
+        "\n2 of 4 tests match a heuristic".to_owned(),
+        "\n| `gc_status` | 1 | 1 |\n".to_owned(),
+        format!(
+            "\n## Zend/tests/gc (1)\n\n| Test | Matched | one |\n|---|---|---|\n\
+             | [a.phpt]({link}/Zend/tests/gc/a.phpt) | `memory_get_usage`, `gc_status` | pass |\n"
+        ),
+        format!("| [tests/b.phpt]({link}/ext/x/tests/b.phpt) | `opcache.jit=1\\|2` | not run |\n"),
+        "- `php-src:ext/x/tests/bad.phpt`: empty test\n".to_owned(),
+    ] {
+        assert!(list.contains(&part), "{part}\nnot in\n{list}");
+    }
+
+    let output = classify(&["--filter", "php-src:Zend/**", "-o", &path("list.md")]);
+    assert!(text(&output.stdout).ends_with(": 1 candidates in 2 tests\n"));
+    assert!(!fs::read_to_string(path("list.md")).unwrap().contains("ext/x"));
 }
 
 const EXPECTED: &str = r#"# About this file.

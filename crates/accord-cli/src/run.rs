@@ -204,7 +204,7 @@ fn summary(outcomes: &[Outcome], engine: &str, release: &Release, path: &Path) -
 }
 
 /// Checks out the release to run: `tag`, or the newest one that the runner supports.
-fn resolve(repo: &str, tag: Option<&str>, dir: &Path) -> Result<Release> {
+pub fn resolve(repo: &str, tag: Option<&str>, dir: &Path) -> Result<Release> {
     let releases = Releases::fetch(repo)?;
     let release = match tag {
         Some(tag) => releases.find(tag)?,
@@ -226,7 +226,7 @@ fn resolve(repo: &str, tag: Option<&str>, dir: &Path) -> Result<Release> {
 }
 
 /// Every `.phpt` file that `run-tests.php` would find (lines 769-773 and 1096-1131).
-fn find_tests(root: &Path, dir: &str, tests: &mut Vec<TestId>) -> Result<()> {
+pub fn find_tests(root: &Path, dir: &str, tests: &mut Vec<TestId>) -> Result<()> {
     let path = root.join(dir);
     for entry in fs::read_dir(&path).map_err(at(&path))? {
         let entry = entry.map_err(at(&path))?;
@@ -252,7 +252,7 @@ fn user(text: &str) -> Result<User> {
 }
 
 /// `**` matches any text, `*` and `?` do not match `/`.
-fn glob(pattern: &str) -> Result<Regex> {
+pub fn glob(pattern: &str) -> Result<Regex> {
     let text = regex::escape(pattern)
         .replace(r"\*\*", ".*")
         .replace(r"\*", "[^/]*")
