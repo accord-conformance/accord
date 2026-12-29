@@ -1,6 +1,6 @@
 # `zend-artifact` candidates in php-8.6.1
 
-1489 of 24082 tests match a heuristic of SPEC §3. A match is only a suggestion: a test can use a
+1520 of 24082 tests match a heuristic of SPEC §3. A match is only a suggestion: a test can use a
 listed setting or function and still check behavior that every engine should have. Each candidate
 is scored until an entry in `classification/` that people have reviewed says otherwise.
 
@@ -11,18 +11,21 @@ is scored until an entry in `classification/` that people have reviewed says oth
 | `zend_test in --EXTENSIONS--` | 351 | 326 | 0 | 0 |
 | `memory_get_usage` | 40 | 27 | 31 | 10 |
 | `gc_status` | 7 | 7 | 7 | 1 |
-| `debug_zval_refcount` | 0 | 0 | 0 | 0 |
+| `debug_zval_dump` | 37 | 30 | 20 | 0 |
 | `ZEND_DEBUG` | 0 | 0 | 0 | 0 |
 
 A test can match several heuristics.
 
-## Zend/tests (39)
+## Zend/tests (43)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
 | [GHSA-8mjj-2r7p-4hg2.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/GHSA-8mjj-2r7p-4hg2.phpt) | `opcache.jit=disable` | pass | pass | fail |
+| [arginfo_zpp_mismatch.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/arginfo_zpp_mismatch.phpt) | `debug_zval_dump` | pass | pass | fail |
+| [arginfo_zpp_mismatch_strict.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/arginfo_zpp_mismatch_strict.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [bug30820.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/bug30820.phpt) | `opcache.optimization_level=0` | pass | pass | fail |
 | [bug55156.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/bug55156.phpt) | `opcache.save_comments=1` | pass | pass | pass |
+| [bug60825.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/bug60825.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [bug78335_2.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/bug78335_2.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [bug79514.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/bug79514.phpt) | `memory_get_usage` | pass | pass | pass |
 | [call_to_deprecated_function_args.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/call_to_deprecated_function_args.phpt) | `zend_test` | pass | missing-capability | missing-capability |
@@ -53,6 +56,7 @@ A test can match several heuristics.
 | [oom_soft_limit_in_callback.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/oom_soft_limit_in_callback.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [oom_unserialize_007.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/oom_unserialize_007.phpt) | `memory_get_usage` | pass | pass | fail |
 | [oom_unserialize_008.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/oom_unserialize_008.phpt) | `memory_get_usage` | pass | pass | fail |
+| [oss_fuzz_417078295.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/oss_fuzz_417078295.phpt) | `debug_zval_dump` | pass | fail | fail |
 | [overloaded_func_001.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/overloaded_func_001.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [overloaded_func_002.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/overloaded_func_002.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [singleton_array.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/singleton_array.phpt) | `zend_test` | pass | missing-capability | missing-capability |
@@ -124,10 +128,11 @@ A test can match several heuristics.
 |---|---|---|---|---|
 | [constant_expressions_classes.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/constexpr/constant_expressions_classes.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.optimization_level=-1` | pass | pass | pass |
 
-## Zend/tests/enum (9)
+## Zend/tests/enum (11)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
+| [cases-refcount.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/cases-refcount.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [comparison-internal.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/comparison-internal.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [gh10346.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/gh10346.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [implements-internal.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/implements-internal.phpt) | `zend_test` | pass | missing-capability | missing-capability |
@@ -137,6 +142,7 @@ A test can match several heuristics.
 | [internal_enums_strict_types.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/internal_enums_strict_types.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [no-clone-internal.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/no-clone-internal.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [no-dynamic-properties-internal.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/no-dynamic-properties-internal.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [unserialize-refcount.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/enum/unserialize-refcount.phpt) | `debug_zval_dump` | pass | pass | fail |
 
 ## Zend/tests/exceptions (1)
 
@@ -149,6 +155,12 @@ A test can match several heuristics.
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
 | [constexpr/gh22782.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/first_class_callable/constexpr/gh22782.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.optimization_level=-1`, `opcache.preload={PWD}/gh22782.inc`, `opcache.file_cache_only=0` | pass | missing-capability | missing-capability |
+
+## Zend/tests/function_arguments (1)
+
+| Test | Matched | zend | zphp | php-rust |
+|---|---|---|---|---|
+| [sensitive_parameter_value.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/function_arguments/sensitive_parameter_value.phpt) | `debug_zval_dump` | pass | pass | fail |
 
 ## Zend/tests/gc (3)
 
@@ -172,11 +184,12 @@ A test can match several heuristics.
 | [gh16508.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/inheritance/gh16508.phpt) | `opcache.enable=1`, `opcache.enable_cli=1` | pass | missing-capability | missing-capability |
 | [inherit_internal_static.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/inheritance/inherit_internal_static.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 
-## Zend/tests/lazy_objects (2)
+## Zend/tests/lazy_objects (3)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
 | [gh23842.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/lazy_objects/gh23842.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.file_cache_only=0` | pass | missing-capability | missing-capability |
+| [init_trigger_debug_zval_dump.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/lazy_objects/init_trigger_debug_zval_dump.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [oss_fuzz_536440507.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/lazy_objects/oss_fuzz_536440507.phpt) | `opcache.enable=1`, `opcache.enable_cli=1` | pass | missing-capability | missing-capability |
 
 ## Zend/tests/magic_methods (4)
@@ -292,13 +305,20 @@ A test can match several heuristics.
 | [finally_interrupt_after_return_generator.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/try/finally_interrupt_after_return_generator.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [finally_interrupt_after_return_nested.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/try/finally_interrupt_after_return_nested.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 
-## Zend/tests/type_declarations (3)
+## Zend/tests/type_declarations (4)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
 | [typed_properties_095.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/type_declarations/typed_properties_095.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [typed_properties_101.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/type_declarations/typed_properties_101.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [union_types/inheritance_internal.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/type_declarations/union_types/inheritance_internal.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [union_types/internal_trait_use_typed_union.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/type_declarations/union_types/internal_trait_use_typed_union.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+
+## Zend/tests/weakrefs (1)
+
+| Test | Matched | zend | zphp | php-rust |
+|---|---|---|---|---|
+| [weakrefs_001.phpt](https://github.com/php/php-src/blob/php-8.6.1/Zend/tests/weakrefs/weakrefs_001.phpt) | `debug_zval_dump` | pass | pass | fail |
 
 ## Zend/tests/zend_ini (11)
 
@@ -458,13 +478,17 @@ A test can match several heuristics.
 | [tests/jit_returned_input_refcount.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mbstring/tests/jit_returned_input_refcount.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.jit=function`, `opcache.jit_buffer_size=64M`, `opcache.file_update_protection=0` | pass | missing-capability | missing-capability |
 | [tests/oom_buf_growth.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mbstring/tests/oom_buf_growth.phpt) | `memory_get_usage` | pass | pass | fail |
 
-## ext/mysqli (3)
+## ext/mysqli (7)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
 | [tests/gh25779.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/gh25779.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.jit=function`, `opcache.jit_buffer_size=64M`, `opcache.file_update_protection=0` | missing-capability | missing-capability | missing-capability |
-| [tests/mysqli_result_references.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/mysqli_result_references.phpt) | `opcache.enable=0` | missing-capability | missing-capability | skip |
+| [tests/mysqli_fetch_assoc_bit.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/mysqli_fetch_assoc_bit.phpt) | `debug_zval_dump` | missing-capability | missing-capability | skip |
+| [tests/mysqli_result_references.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/mysqli_result_references.phpt) | `opcache.enable=0`, `debug_zval_dump` | missing-capability | missing-capability | skip |
+| [tests/mysqli_result_references_mysqlnd.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/mysqli_result_references_mysqlnd.phpt) | `debug_zval_dump` | missing-capability | missing-capability | skip |
 | [tests/mysqli_stmt_bind_param.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/mysqli_stmt_bind_param.phpt) | `memory_get_usage` | missing-capability | missing-capability | skip |
+| [tests/mysqli_stmt_bind_result_bit.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/mysqli_stmt_bind_result_bit.phpt) | `debug_zval_dump` | missing-capability | missing-capability | skip |
+| [tests/mysqli_stmt_get_result_bit.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/mysqli/tests/mysqli_stmt_get_result_bit.phpt) | `debug_zval_dump` | missing-capability | missing-capability | skip |
 
 ## ext/odbc (1)
 
@@ -955,7 +979,7 @@ A test can match several heuristics.
 | [tests/jit/gh17190.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17190.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.file_update_protection=0`, `opcache.jit_buffer_size=32M`, `opcache.jit=1254`, `opcache.jit_hot_func=1`, `opcache.jit_hot_side_exit=1` | pass | missing-capability | missing-capability |
 | [tests/jit/gh17246.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17246.phpt) | `opcache.protect_memory=1`, `opcache.jit_buffer_size=32M`, `opcache.jit=1254` | pass | missing-capability | missing-capability |
 | [tests/jit/gh17257.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17257.phpt) | `opcache.jit_buffer_size=32M`, `opcache.jit=1254`, `opcache.jit_hot_func=1` | pass | missing-capability | missing-capability |
-| [tests/jit/gh17307.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17307.phpt) | `opcache.jit=1254`, `opcache.jit_hot_func=1`, `opcache.jit_buffer_size=32M` | pass | missing-capability | missing-capability |
+| [tests/jit/gh17307.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17307.phpt) | `opcache.jit=1254`, `opcache.jit_hot_func=1`, `opcache.jit_buffer_size=32M`, `debug_zval_dump` | pass | missing-capability | missing-capability |
 | [tests/jit/gh17428.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17428.phpt) | `opcache.jit=1205` | pass | missing-capability | missing-capability |
 | [tests/jit/gh17577.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17577.phpt) | `opcache.jit_buffer_size=16M`, `opcache.jit_hot_func=1` | pass | missing-capability | missing-capability |
 | [tests/jit/gh17626.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/opcache/tests/jit/gh17626.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.file_update_protection=0`, `opcache.revalidate_freq=0`, `opcache.jit=tracing`, `opcache.jit_buffer_size=16M`, `opcache.jit_hot_func=2`, `opcache.jit_hot_loop=255`, `opcache.jit_hot_return=255`, `opcache.jit_hot_side_exit=255`, `opcache.jit_max_root_traces=2` | pass | missing-capability | missing-capability |
@@ -1463,12 +1487,19 @@ A test can match several heuristics.
 | [tests/pcntl_signal_dispatch_exception_pending.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/pcntl/tests/pcntl_signal_dispatch_exception_pending.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/pcntl_signal_dispatch_exception_pending_user_frame.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/pcntl/tests/pcntl_signal_dispatch_exception_pending_user_frame.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 
-## ext/pcre (2)
+## ext/pcre (3)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
 | [tests/bug81243.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/pcre/tests/bug81243.phpt) | `memory_get_usage` | pass | pass | pass |
 | [tests/gh11374.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/pcre/tests/gh11374.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [tests/preg_replace_callback_matches_refcount.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/pcre/tests/preg_replace_callback_matches_refcount.phpt) | `debug_zval_dump` | pass | pass | fail |
+
+## ext/pdo (1)
+
+| Test | Matched | zend | zphp | php-rust |
+|---|---|---|---|---|
+| [tests/pecl_bug_5217.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/pdo/tests/pecl_bug_5217.phpt) | `debug_zval_dump` | skip | skip | skip |
 
 ## ext/pdo_firebird (5)
 
@@ -1570,33 +1601,48 @@ A test can match several heuristics.
 |---|---|---|---|---|
 | [tests/bugs/bug75306.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/soap/tests/bugs/bug75306.phpt) | `memory_get_usage` | missing-capability | pass | missing-capability |
 
-## ext/spl (2)
+## ext/spl (5)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
+| [tests/fixedarray_022.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/spl/tests/fixedarray_022.phpt) | `debug_zval_dump` | pass | fail | fail |
+| [tests/fixedarray_023.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/spl/tests/fixedarray_023.phpt) | `debug_zval_dump` | pass | fail | fail |
 | [tests/gh15672.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/spl/tests/gh15672.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/gh15911.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/spl/tests/gh15911.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [tests/gh8044.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/spl/tests/gh8044.phpt) | `debug_zval_dump` | pass | fail | fail |
 
-## ext/standard (19)
+## ext/standard (31)
 
 | Test | Matched | zend | zphp | php-rust |
 |---|---|---|---|---|
 | [tests/array/array_product_objects_operation_no_cast.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/array/array_product_objects_operation_no_cast.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [tests/array/array_reduce_accumulator_refcount.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/array/array_reduce_accumulator_refcount.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [tests/array/array_sum_objects_operation_no_cast.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/array/array_sum_objects_operation_no_cast.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [tests/array/bug26458.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/array/bug26458.phpt) | `debug_zval_dump` | pass | pass | fail |
+| [tests/array/bug72369.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/array/bug72369.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [tests/array/gh25746.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/array/gh25746.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.jit=function`, `opcache.jit_buffer_size=64M`, `opcache.file_update_protection=0` | pass | missing-capability | missing-capability |
+| [tests/bug79821.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/bug79821.phpt) | `debug_zval_dump` | pass | pass | fail |
+| [tests/file/bug27508.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/file/bug27508.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [tests/file/bug52820.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/file/bug52820.phpt) | `zend_test` | missing-capability | missing-capability | missing-capability |
 | [tests/file/gh13136.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/file/gh13136.phpt) | `memory_get_usage` | pass | pass | fail |
 | [tests/file/stream_enclosed.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/file/stream_enclosed.phpt) | `zend_test` | pass | missing-capability | missing-capability |
-| [tests/general_functions/debug_zval_dump_b.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_b.phpt) | `opcache.enable=0` | pass | fail | fail |
-| [tests/general_functions/debug_zval_dump_b_64bit.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_b_64bit.phpt) | `opcache.enable=0` | pass | fail | fail |
-| [tests/general_functions/debug_zval_dump_o.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_o.phpt) | `opcache.enable=0` | pass | fail | fail |
+| [tests/general_functions/bug73973.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/bug73973.phpt) | `debug_zval_dump` | pass | pass | fail |
+| [tests/general_functions/debug_zval_dump_b.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_b.phpt) | `opcache.enable=0`, `debug_zval_dump` | pass | fail | fail |
+| [tests/general_functions/debug_zval_dump_b_64bit.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_b_64bit.phpt) | `opcache.enable=0`, `debug_zval_dump` | pass | fail | fail |
+| [tests/general_functions/debug_zval_dump_gh19801_memory_leak.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_gh19801_memory_leak.phpt) | `debug_zval_dump` | pass | pass | fail |
+| [tests/general_functions/debug_zval_dump_o.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_o.phpt) | `opcache.enable=0`, `debug_zval_dump` | pass | fail | fail |
+| [tests/general_functions/debug_zval_dump_refs.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_refs.phpt) | `debug_zval_dump` | pass | fail | fail |
+| [tests/general_functions/debug_zval_dump_v.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/debug_zval_dump_v.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [tests/general_functions/gh17211.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/gh17211.phpt) | `zend_test` | skip | missing-capability | missing-capability |
 | [tests/general_functions/set_include_path_jit_refcount.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/set_include_path_jit_refcount.phpt) | `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.jit=function`, `opcache.jit_buffer_size=64M`, `opcache.file_update_protection=0` | pass | missing-capability | missing-capability |
+| [tests/general_functions/var_dump_stack_limit.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/general_functions/var_dump_stack_limit.phpt) | `debug_zval_dump` | pass | pass | skip |
+| [tests/gh10885.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/gh10885.phpt) | `debug_zval_dump` | pass | pass | fail |
 | [tests/network/setcookie_option_case_variant_leak.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/network/setcookie_option_case_variant_leak.phpt) | `memory_get_usage` | pass | pass | pass |
 | [tests/poll/gh25086.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/poll/gh25086.phpt) | `memory_get_usage` | pass | pass | fail |
 | [tests/serialize/bug81142.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/serialize/bug81142.phpt) | `memory_get_usage` | pass | pass | pass |
 | [tests/streams/user-stream-dir-open-bailout.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/streams/user-stream-dir-open-bailout.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/streams/user-stream-open-bailout.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/streams/user-stream-open-bailout.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [tests/strings/locale_independent_float_to_string.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/strings/locale_independent_float_to_string.phpt) | `debug_zval_dump` | skip | skip | skip |
 | [tests/strings/str_ireplace_oom.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/strings/str_ireplace_oom.phpt) | `memory_get_usage` | pass | fail | fail |
 | [tests/strings/strcmp_unterminated.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/strings/strcmp_unterminated.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/url/parse_url_unterminated.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/standard/tests/url/parse_url_unterminated.phpt) | `zend_test` | pass | missing-capability | missing-capability |
@@ -1638,7 +1684,7 @@ A test can match several heuristics.
 | [tests/compile_to_ast/enum.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/compile_to_ast/enum.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/compile_to_ast/namespace.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/compile_to_ast/namespace.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/compile_to_ast/readonly_promoted.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/compile_to_ast/readonly_promoted.phpt) | `zend_test` | pass | missing-capability | missing-capability |
-| [tests/consumed_args_basic.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/consumed_args_basic.phpt) | `zend_test` | pass | missing-capability | missing-capability |
+| [tests/consumed_args_basic.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/consumed_args_basic.phpt) | `zend_test`, `debug_zval_dump` | pass | missing-capability | missing-capability |
 | [tests/consumed_args_ob_start_refcount.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/consumed_args_ob_start_refcount.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/consumed_args_ref_arg.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/consumed_args_ref_arg.phpt) | `zend_test` | pass | missing-capability | missing-capability |
 | [tests/consumed_args_ref_param_and_ref_arg.phpt](https://github.com/php/php-src/blob/php-8.6.1/ext/zend_test/tests/consumed_args_ref_param_and_ref_arg.phpt) | `zend_test` | pass | missing-capability | missing-capability |

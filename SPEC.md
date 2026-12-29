@@ -75,7 +75,7 @@ Rules:
 
 Heuristic candidates: `accord classify --candidates` proposes `zend-artifact`
 for tests matching `--XLEAK--`, `opcache.` in `--INI--`, `zend_test` in
-`--EXTENSIONS--`, `memory_get_usage`, `gc_status`, `debug_zval_refcount`,
+`--EXTENSIONS--`, `memory_get_usage`, `gc_status`, `debug_zval_dump`,
 `ZEND_DEBUG`. Candidates are suggestions only. Nothing is excluded without a
 reviewed classification entry.
 

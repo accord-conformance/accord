@@ -23,7 +23,7 @@ const HEURISTICS: [&str; 7] = [
     "zend_test in --EXTENSIONS--",
     "memory_get_usage",
     "gc_status",
-    "debug_zval_refcount",
+    "debug_zval_dump",
     "ZEND_DEBUG",
 ];
 
@@ -218,7 +218,7 @@ mod tests {
             ("--EXTENSIONS--\nffi\nzend_test\n--FILE--", (2, "zend_test")),
             ("--FILE--\nMemory_Get_Usage()", (3, "memory_get_usage")),
             ("--FILE--\ngc_status()", (4, "gc_status")),
-            ("--FILE--\ndebug_zval_refcount(1)", (5, "debug_zval_refcount")),
+            ("--FILE--\ndebug_zval_dump(1)", (5, "debug_zval_dump")),
             ("--SKIPIF--\nZEND_DEBUG\n--FILE--", (6, "ZEND_DEBUG")),
         ] {
             assert_eq!(matches(sections), [(expected.0, expected.1.to_owned())], "{sections}");
