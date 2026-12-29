@@ -38,6 +38,9 @@ Rules:
 - CODEOWNERS maps paths to teams (see §4).
 - A classification change needs approvals from 2 reviewers affiliated with
   different engines. Enforced by a CI check reading `governance/affiliations.toml`.
+  Interim: until `classification` has members affiliated with at least 2 different
+  engines, one owner decides, and merging the pull request is the approval. Once it
+  has them, anyone may ask to review such an entry again under the full rule.
 - A reviewer may not approve reclassifying a test that their own engine
   currently fails. CI-enforced.
 - Format/schema changes go through an RFC in `rfcs/`, open ≥ 7 days,
@@ -257,7 +260,8 @@ M1 validation: on Zend at the php-src release current when M1 is validated
 - `accord run --engine <engine.toml> [--corpus php-src,community] [--filter <glob>] -o results.json`
 - `accord compare a.json b.json` — per-test diff between runs or engines
 - `accord expect --from results.json` — create/update `expected.toml`
-- `accord classify --candidates` — heuristic `zend-artifact` candidates
+- `accord classify --candidates` — heuristic `zend-artifact` candidates without a reviewed verdict
+- `accord classify --check` — fail if classification entries conflict or match no test
 - `accord corpus-update` — detect a new php-src release and list its new/changed/removed tests
 - `accord report results/*.json -o site/` — static matrix
 
