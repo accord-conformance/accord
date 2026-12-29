@@ -9,10 +9,10 @@ reproducible results at <https://accord-conformance.github.io/results/>.
 ## Status
 
 Milestone M2: every night, Accord runs php-src's command-line tests on [php-rust](engines/php-rust),
-[zphp](engines/zphp) and the reference engine, [Zend](engines/zend). On Zend, its results match
-php-src's own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are next (M3):
-until then, a failure can also mean that a test checks something specific to Zend. Tests that need
-CGI are not supported yet.
+[zphp](engines/zphp) and the reference engine, [Zend](engines/zend). On Zend, its results match php-src's
+own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are in progress (M3), with
+[a list of candidates](docs/classification-candidates/php-8.6.1.md) to review: until then, a failure can
+also mean that a test checks something specific to Zend. Tests that need CGI are not supported yet.
 
 ## Running tests
 
@@ -52,6 +52,18 @@ file. Repeat `--from` with several runs to also list tests that fail only someti
 
 With `--check`, the command changes nothing and fails if a test failed that is not listed. A listed
 test that passed is a warning, or an error with `--strict`.
+
+## Tests that check Zend's internals
+
+Some tests cannot be fair to another engine, because they check something inside Zend. To list the tests
+that may be of that kind, with the heuristics of SPEC §3:
+
+    cargo run --release -p accord-cli -- classify --candidates --from results.json -o candidates.md
+
+`--from` adds the status of each candidate in that run, and can be repeated.
+[The candidates in php-8.6.1](docs/classification-candidates/php-8.6.1.md) come from this command and
+[the results of 2026-12-29](https://github.com/accord-conformance/results/tree/main/submissions). The list
+excludes nothing: a test stays in the score until a reviewed entry in `classification/` says otherwise.
 
 ## Nightly run
 

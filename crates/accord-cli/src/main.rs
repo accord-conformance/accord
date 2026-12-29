@@ -1,3 +1,4 @@
+mod classify;
 mod compare;
 mod corpus_update;
 mod engine;
@@ -30,8 +31,8 @@ enum Command {
     Compare(compare::Args),
     /// Update expected.toml from result files, or check them against it
     Expect(expect::Args),
-    /// List heuristic zend-artifact candidates (planned for M3)
-    Classify(Planned),
+    /// List heuristic zend-artifact candidates
+    Classify(classify::Args),
     /// Build the static site from result files (planned for M5)
     Report(Planned),
     /// Check for a new php-src release and list its new and changed tests
@@ -51,7 +52,7 @@ fn main() -> ExitCode {
         Command::CorpusUpdate(args) => corpus_update::run(&args),
         Command::Compare(args) => compare::run(&args),
         Command::Expect(args) => expect::run(&args),
-        Command::Classify(_) => return planned("classify", "M3"),
+        Command::Classify(args) => classify::run(&args),
         Command::Report(_) => return planned("report", "M5"),
     };
     match result {
