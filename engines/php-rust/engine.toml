@@ -1,0 +1,17 @@
+name = "php-rust"
+homepage = "https://github.com/francescotinti/php-rust"
+php_version = "8.5"
+
+[source]
+# The newest commit on the default branch on 2026-12-29.
+build = { repo = "https://github.com/francescotinti/php-rust", rev = "e5cdc7710712b2af333c52a7c7195ac16626b073", script = "build.sh" }
+
+[run]
+binary = "bin/phpr"
+ini_flag = "-d"
+sapis = ["cli"]
+
+[probe]
+# phpr has no options for these. It reads the text after -r as PHP code.
+extensions = 'phpr -r echo(implode("\n",get_loaded_extensions()));'
+version = 'phpr -r echo("phpr\x20for\x20PHP\x20".PHP_VERSION);'

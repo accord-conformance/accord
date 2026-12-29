@@ -1,0 +1,16 @@
+name = "zphp"
+homepage = "https://github.com/nvms/zphp"
+php_version = "8.6"
+
+[source]
+# The newest commit on the default branch on 2026-12-29.
+build = { repo = "https://github.com/nvms/zphp", rev = "660deb840f248dc55ecc3a642363e395e2b616fb", script = "build.sh" }
+
+[run]
+binary = "bin/zphp"
+ini_flag = "-d"
+sapis = ["cli"]
+
+[probe]
+extensions = "zphp -m"
+version = "zphp --version"

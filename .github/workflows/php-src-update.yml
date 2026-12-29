@@ -34,8 +34,7 @@ jobs:
         env:
           TAG: ${{ steps.release.outputs.tag }}
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -qy autoconf bison re2c libonig-dev libsqlite3-dev libxml2-dev zlib1g-dev
+          sudo sh engines/zend/setup.sh
           cargo run --release --locked -p accord-cli -- run --engine engines/zend/engine.toml \
             --php-src "$TAG" -o "$RUNNER_TEMP/results.json" | tee "$RUNNER_TEMP/reference.md"
       - uses: actions/upload-artifact@v7
