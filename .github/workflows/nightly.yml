@@ -1,0 +1,62 @@
+# Runs every engine on the newest php-src release, and compares each one with Zend (SPEC §9).
+name: Nightly
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  pull_request:
+    paths:
+      - .github/workflows/nightly.yml
+      - action/**
+      - engines/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [php-rust, zend, zphp]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    name: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./action
+        with:
+          engine: ${{ matrix.engine }}
+  compare:
+    needs: run
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: accord-*
+          path: results
+      - name: Compare each engine with Zend
+        shell: bash
+        run: |
+          mkdir comparisons
+          for file in results/accord-*/results.json; do
+            engine=$(basename "$(dirname "$file")" | sed 's/^accord-//')
+            if [ "$engine" = zend ]; then continue; fi
+            cargo run -q --locked -p accord-cli -- compare results/accord-zend/results.json "$file" > "comparisons/$engine.md"
+            # The lists of tests are only in the attached file.
+            printf '## zend and %s\n\n' "$engine" >> "$GITHUB_STEP_SUMMARY"
+            sed '/^## /,$d' "comparisons/$engine.md" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: comparisons
+          path: comparisons
