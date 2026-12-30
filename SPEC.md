@@ -295,7 +295,9 @@ Scheduled jobs:
   on it and open a PR listing new/changed tests as `unclassified`.
 
 Dashboard: matrix engine × area (`Zend/tests` subdirs, `ext/*`). Score =
-`normative` + `disputed` + `unclassified`; excluded verdicts in separate
+`normative` + `disputed` + `unclassified`, without the tests that the reference
+engine does not run on the same php-src release (`skip`, `missing-capability`
+or `xfail` in its newest run); those and the excluded verdicts are in separate
 columns; every cell links to raw JSON and shows the engine's corpus lag;
 every page shows all recorded refs.
 

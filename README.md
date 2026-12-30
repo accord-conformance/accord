@@ -74,7 +74,8 @@ that may be of that kind, with the heuristics of SPEC §3:
 `--from` adds the status of each candidate in that run, and can be repeated.
 [The candidates in php-8.6.1](docs/classification-candidates/php-8.6.1.md) come from this command and
 [the results of 2026-12-29](https://github.com/accord-conformance/results/tree/main/submissions). The list
-excludes nothing: a test stays in the score until a reviewed entry in `classification/` says otherwise.
+excludes nothing: a test that Zend runs stays in the score until a reviewed entry in `classification/`
+says otherwise.
 Each `.toml` file there can hold many entries:
 
     [[entry]]
