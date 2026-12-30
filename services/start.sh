@@ -58,6 +58,17 @@ databases() {
     wait_for MySQL docker exec accord-mysql mysql -h127.0.0.1 -uroot -proot -e 'SELECT 1' test
     wait_for PostgreSQL docker exec accord-postgres psql -h 127.0.0.1 -U postgres -c 'SELECT 1' test
     wait_for Firebird docker exec accord-firebird test -f /firebird/data/test.fdb
+    # SQL Server can exit while it starts, for no known reason. Show its log and start it again.
+    for _ in 1 2 3; do
+        for _ in $(seq 120); do
+            if mssql -Q 'SELECT 1' > /dev/null 2>&1; then break 2; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' accord-mssql)" = false ]; then break; fi
+            sleep 1
+        done
+        docker inspect -f 'SQL Server is not ready, exit code {{.State.ExitCode}}, out of memory: {{.State.OOMKilled}}' accord-mssql
+        docker logs --tail 30 accord-mssql
+        docker start accord-mssql
+    done
     wait_for 'SQL Server' mssql -Q 'SELECT 1'
     if ! mssql -Q "SELECT 1/COUNT(*) FROM sys.databases WHERE name = 'pdo_odbc'" > /dev/null 2>&1; then
         mssql -Q "create login pdo_test with password='password', check_policy=off; create user pdo_test for login pdo_test; grant alter, control to pdo_test;"
@@ -121,6 +132,7 @@ failed=0
 for i in "${!names[@]}"; do
     if wait "${pids[$i]}"; then
         echo "${names[$i]}: ready"
+        if [ "${names[$i]}" = databases ]; then cat "$log/databases"; fi
     else
         failed=1
         echo "${names[$i]}: failed"
