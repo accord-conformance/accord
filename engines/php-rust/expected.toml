@@ -24365,8 +24365,72 @@ test = "php-src:ext/mysqli/tests/mysqli_mysqlnd_read_timeout.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
-test = "php-src:ext/mysqli/tests/mysqli_mysqlnd_read_timeout_zero.phpt"
-reason = "not examined yet (harness-error)"
+test = "php-src:ext/mysqli/tests/mysqli_next_result_error.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_num_fields.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_num_rows.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_open_bug74432.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_options.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_options_init_command.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_options_int_and_float_native.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_pconn_conn_multiple.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_pconn_kill.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_pconn_limits.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_pconn_max_links.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_pconn_twice.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_pconnect.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_phpinfo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_ping.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_poll.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_poll_mixing_insert_select.phpt"
+reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/mysqli/tests/mysqli_thread_safe.phpt"
@@ -43603,10 +43667,6 @@ reason = "not examined yet (fail)"
 [[fail]]
 test = "php-src:ext/zip/tests/bug72434.phpt"
 reason = "not examined yet (fail)"
-
-[[fail]]
-test = "php-src:ext/zip/tests/bug76524.phpt"
-reason = "not examined yet (harness-error)"
 
 [[fail]]
 test = "php-src:ext/zip/tests/bug7658.phpt"
