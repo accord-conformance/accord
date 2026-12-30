@@ -105,6 +105,7 @@ accord/
   governance/affiliations.toml
   rfcs/
   action/                   # reusable GitHub Action
+  services/                 # servers that tests need, and how to reach them
   docs/
   .github/CODEOWNERS
 ```
@@ -112,6 +113,7 @@ accord/
 ```
 /crates/            @accord-conformance/core
 /schemas/           @accord-conformance/core
+/services/          @accord-conformance/core
 /classification/    @accord-conformance/classification
 /corpus/community/  @accord-conformance/classification
 /engines/zend/      @accord-conformance/core
@@ -160,10 +162,13 @@ binary = "phpr"
 args = []           # prepended to every invocation
 ini_flag = "-d"     # how --INI-- entries are passed
 sapis = ["cli"]     # cli | cli-server | cgi
+# cgi = "phpr-cgi"      # answers web requests like php-cgi; next to `binary`
+# phpdbg = "phpr-dbg"   # next to `binary`
 
 [probe]
 extensions = "phpr -m"       # split at spaces, without a shell
 # version = "phpr --version"   # default: "phpr -v"
+# extension_dir = "..."        # prints the directory of extensions that tests can load
 ```
 
 `expected.toml`
@@ -192,6 +197,18 @@ refs = ["https://github.com/php/php-src/blob/<tag>/Zend/zend_gc.c"]
 ```
 Exact ID beats glob. Conflicting entries are a CI error.
 
+`services/env.toml` — how tests reach the servers they need, the same for every engine
+```toml
+[env]
+MYSQL_TEST_USER = "root"
+
+[[tests]]                                 # only for matching tests
+match = "php-src:ext/pdo/tests/*.phpt"    # exact ID or glob
+env = { PDOTEST_DSN = "sqlite::memory:" }
+files = ["server.pid"]                    # optional: empty files next to the test, which look
+                                          # like those of a running server
+```
+
 Result JSON (one file per engine per run):
 ```json
 {
@@ -219,12 +236,12 @@ Statuses: `pass`, `fail`, `skip`, `xfail`, `xpass`, `missing-capability`
 (extension or SAPI absent), `unsupported` (section not implemented by Accord),
 `timeout`, `crash` (signal or abnormal exit), `harness-error`.
 
-MVP sections (CLI): TEST, DESCRIPTION, CREDITS, SKIPIF, EXTENSIONS, INI, ENV,
+Sections: TEST, DESCRIPTION, CREDITS, SKIPIF, EXTENSIONS, INI, ENV,
 ARGS, STDIN, FILE, FILEEOF, FILE_EXTERNAL, EXPECT, EXPECTF, EXPECTREGEX,
 EXPECT_EXTERNAL, EXPECTF_EXTERNAL, CLEAN, XFAIL, CONFLICTS, CAPTURE_STDIO,
-WHITESPACE_SENSITIVE, FLAKY.
-Later: GET, POST, POST_RAW, PUT, COOKIE, CGI, GZIP_POST, DEFLATE_POST,
-REDIRECTTEST, PHPDBG → `unsupported` until implemented.
+WHITESPACE_SENSITIVE, FLAKY; for web requests GET, POST, POST_RAW, PUT, COOKIE, CGI,
+GZIP_POST, DEFLATE_POST, EXPECTHEADERS; PHPDBG; REDIRECTTEST, which passes if a test in
+the other directory passes and none fails.
 XLEAK → always `zend-artifact`.
 
 Behavior:
@@ -233,6 +250,8 @@ Behavior:
   match `run-tests.php` at the run's php-src tag.
 - Default timeout 60 s per test; parallel by default (`-j`); CONFLICTS honored.
 - Engines are processes only: args, env, stdin, stdout, stderr, exit code.
+- Tests that need a server (MySQL, PostgreSQL, Firebird, SQL Server, LDAP, SNMP, DNS) use
+  those that `services/` starts, for every engine. Without `--test-env` they are skipped.
 - Deterministic env: TZ=UTC and LC_ALL=C unless the test sets ENV; no network unless flagged.
 - New php-src releases: Accord tracks `run-tests.php` changes in each release.
   Until the runner supports a new release, runs resolve to the newest supported

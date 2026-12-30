@@ -1,0 +1,2 @@
+[env]
+MYSQL_TEST_PORT = 3306

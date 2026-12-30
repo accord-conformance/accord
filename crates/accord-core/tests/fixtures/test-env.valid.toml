@@ -1,0 +1,6 @@
+[env]
+MYSQL_TEST_USER = "root"
+
+[[tests]]
+match = "php-src:ext/pdo/tests/*.phpt"
+env = { PDOTEST_DSN = "sqlite::memory:" }

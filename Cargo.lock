@@ -45,6 +45,8 @@ dependencies = [
  "accord-core",
  "accord-phpt",
  "regex",
+ "serde",
+ "serde_json",
  "similar",
  "tempfile",
 ]

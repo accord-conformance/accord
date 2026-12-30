@@ -63,28 +63,47 @@ impl Support {
 
     /// `path` is the test's path in the corpus, and `number` is unique in this run. The
     /// `.phpt` files of the suite are left out unless `with_tests` is set, because few
-    /// tests need them and there are thousands.
-    pub fn sandbox(&self, number: usize, path: &Path, with_tests: bool) -> io::Result<Sandbox> {
+    /// tests need them and there are thousands. `other` is a second suite to copy, because a test must
+    /// not see one file at two places: through a link and in its own suite.
+    pub fn sandbox(
+        &self,
+        number: usize,
+        path: &Path,
+        with_tests: bool,
+        other: Option<&Path>,
+    ) -> io::Result<Sandbox> {
         let root = self.dir.path().join(number.to_string());
         let tmp = self.dir.path().join(format!("{number}.tmp"));
         fs::create_dir_all(tmp.join(CACHE))?;
-        let suite = suite_of(path);
-        let mut ancestor = PathBuf::new();
-        for name in suite.components() {
-            fs::create_dir_all(root.join(&ancestor))?;
-            for entry in entries(&self.shared().join(&ancestor))? {
-                if entry.file_name() != name.as_os_str() {
-                    symlink(entry.path(), root.join(&ancestor).join(entry.file_name()))?;
-                }
-            }
-            ancestor.push(name);
-        }
-        copy_tree(&self.shared().join(&suite), &root.join(&suite), with_tests)?;
+        let suites: Vec<_> = [Some(path), other].into_iter().flatten().map(suite_of).collect();
+        self.lay_out(&root, Path::new(""), &suites, with_tests)?;
         let dir = root.join(path.parent().unwrap_or(Path::new("")));
         fs::create_dir_all(&dir)?;
         give(&root, self.user)?;
         give(&tmp, self.user)?;
         Ok(Sandbox { root, dir, tmp, shared: self.shared(), user: self.user })
+    }
+
+    /// Copies the suites in a directory of the corpus, and links the rest.
+    fn lay_out(
+        &self,
+        root: &Path,
+        dir: &Path,
+        suites: &[PathBuf],
+        with_tests: bool,
+    ) -> io::Result<()> {
+        let (from, to) = (self.shared().join(dir), root.join(dir));
+        if suites.iter().any(|suite| suite == dir) {
+            return copy_tree(&from, &to, with_tests);
+        }
+        if !suites.iter().any(|suite| suite.starts_with(dir)) {
+            return symlink(from, to);
+        }
+        fs::create_dir_all(&to)?;
+        for entry in entries(&from)? {
+            self.lay_out(root, &dir.join(entry.file_name()), suites, with_tests)?;
+        }
+        Ok(())
     }
 }
 
@@ -200,7 +219,7 @@ mod tests {
             fs::write(path, "corpus").unwrap();
         }
         let support = Support::new(corpus.path(), None).unwrap();
-        let sandbox = support.sandbox(1, Path::new("ext/a/tests/a.phpt"), false).unwrap();
+        let sandbox = support.sandbox(1, Path::new("ext/a/tests/a.phpt"), false, None).unwrap();
         assert_eq!(sandbox.dir, sandbox.root.join("ext/a/tests"));
         assert!(!sandbox.dir.join("a.phpt").exists() && !sandbox.root.join("ext/a/a.c").exists());
         assert!(sandbox.dir.join("common.phpt").exists());
@@ -208,10 +227,17 @@ mod tests {
 
         fs::write(sandbox.dir.join("a.inc"), "changed").unwrap();
         fs::write(sandbox.root.join("ext/b/tests/sub/b.inc"), "changed").unwrap();
-        let next = support.sandbox(2, Path::new("ext/a/tests/a.phpt"), true).unwrap();
+        let next = support.sandbox(2, Path::new("ext/a/tests/a.phpt"), true, None).unwrap();
         assert_eq!(fs::read(next.dir.join("a.inc")).unwrap(), b"corpus");
         assert!(next.dir.join("a.phpt").exists());
         assert_eq!(fs::read(corpus.path().join("ext/b/tests/sub/b.inc")).unwrap(), b"corpus");
+
+        let other = Some(Path::new("ext/b/tests/common.phpt"));
+        let both = support.sandbox(3, Path::new("ext/a/tests/a.phpt"), false, other).unwrap();
+        for file in ["ext/a/tests/a.inc", "ext/b/tests/sub/b.inc"] {
+            let real = both.root.join(file).canonicalize().unwrap();
+            assert_eq!(real, both.root.canonicalize().unwrap().join(file));
+        }
     }
 
     #[test]

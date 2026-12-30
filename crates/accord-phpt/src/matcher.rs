@@ -55,7 +55,14 @@ impl Expectation {
         match self.kind {
             Kind::Exact => Ok(output == self.text),
             Kind::Format => Ok(compile(&format_to_regex(&self.text))?.is_match(output)),
-            Kind::Regex => Ok(compile(&to_rust_regex(&self.text))?.is_match(output)),
+            Kind::Regex => match without(&self.text) {
+                Some((pattern, forbidden)) => {
+                    let found = compile(&to_rust_regex(&pattern))?.captures(output);
+                    let rest = found.as_ref().and_then(|found| found.name("rest"));
+                    Ok(rest.is_some_and(|rest| !contains(rest.as_bytes(), &forbidden)))
+                }
+                None => Ok(compile(&to_rust_regex(&self.text))?.is_match(output)),
+            },
         }
     }
 
@@ -156,6 +163,18 @@ fn push_byte(byte: u8, out: &mut String, ascii: impl Fn(char, &mut String)) {
     } else {
         out.push_str(&format!("\\x{byte:02X}"));
     }
+}
+
+/// The regex crate has no lookaround. The one use of it in php-src is `((?!text).)*$`: anything to the
+/// end that does not contain the text. This returns the pattern without that condition, and the text.
+fn without(pattern: &[u8]) -> Option<(Vec<u8>, Vec<u8>)> {
+    let condition = Regex::new(r"(?-u)^(.*)\(\(\?!([\w ]+)\)\.\)\*\$?$").expect("valid pattern");
+    let found = condition.captures(pattern)?;
+    Some(([&found[1], b"(?<rest>.*)"].concat(), found[2].to_vec()))
+}
+
+fn contains(text: &[u8], part: &[u8]) -> bool {
+    text.windows(part.len()).any(|window| window == part)
 }
 
 /// Rewrites what PCRE accepts and the regex crate reads differently: a literal `{`,
@@ -306,6 +325,17 @@ mod tests {
         assert!(format("%r(%d|n)%r", "12"));
         assert!(format("a%rb", "a%rb"));
         assert!(format("a%r\\0%rb", "a\0b"));
+    }
+
+    #[test]
+    fn text_that_must_not_follow() {
+        // ext/zip/tests/bug76524.phpt
+        let expected = Expectation::regex(b"^ok((?!memory leaks detected).)*$");
+        assert_eq!(expected.matches(b"ok"), Ok(true));
+        assert_eq!(expected.matches(b"ok\nmore"), Ok(true));
+        assert_eq!(expected.matches(b"ok\n1 memory leaks detected"), Ok(false));
+        assert_eq!(expected.matches(b"no"), Ok(false));
+        assert!(Expectation::regex(b"(?=a)b").matches(b"b").is_err());
     }
 
     #[test]

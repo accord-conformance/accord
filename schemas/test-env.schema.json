@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Variables that tell tests how to reach the servers they need",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "env": {
+      "description": "For every test.",
+      "$ref": "#/$defs/variables"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "match"
+        ],
+        "properties": {
+          "match": {
+            "description": "Exact ID or glob.",
+            "type": "string",
+            "pattern": "^(php-src|community):."
+          },
+          "env": {
+            "$ref": "#/$defs/variables"
+          },
+          "files": {
+            "description": "Empty files to put next to the test, which tell it that a server runs.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "variables": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

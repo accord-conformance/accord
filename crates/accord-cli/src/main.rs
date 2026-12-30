@@ -8,6 +8,7 @@ mod git;
 mod php_src;
 mod results;
 mod run;
+mod test_env;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

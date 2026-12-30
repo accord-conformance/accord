@@ -112,6 +112,16 @@
               "cgi"
             ]
           }
+        },
+        "cgi": {
+          "description": "The program for web requests, like php-cgi, next to \"binary\". Tests that need it are missing-capability without it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "phpdbg": {
+          "description": "The phpdbg program, next to \"binary\".",
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -129,6 +139,11 @@
         },
         "version": {
           "description": "Prints the engine's version. The default is \"-v\", like \"php -v\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "extension_dir": {
+          "description": "Prints the directory of extensions that tests can load. Split at spaces, without a shell.",
           "type": "string",
           "minLength": 1
         }
