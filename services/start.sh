@@ -31,7 +31,14 @@ wait_for() {
 container() {
     local name=accord-$1
     shift
-    docker inspect "$name" > /dev/null 2>&1 || docker run -q -d --name "$name" "$@" > /dev/null
+    docker inspect "$name" > /dev/null 2>&1 || docker create -q --name "$name" "$@" > /dev/null
+    # Docker can find a port in use for a moment. Show who has it, and try again.
+    for _ in 1 2 3 4 5; do
+        if docker start "$name" > /dev/null; then return; fi
+        ss -Htulnp
+        sleep 5
+    done
+    return 1
 }
 
 mssql() {
@@ -132,7 +139,8 @@ failed=0
 for i in "${!names[@]}"; do
     if wait "${pids[$i]}"; then
         echo "${names[$i]}: ready"
-        if [ "${names[$i]}" = databases ]; then cat "$log/databases"; fi
+        # They print something when they needed a second attempt.
+        case ${names[$i]} in databases | http) cat "$log/${names[$i]}" ;; esac
     else
         failed=1
         echo "${names[$i]}: failed"
