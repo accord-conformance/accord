@@ -32,12 +32,8 @@ container() {
     local name=accord-$1
     shift
     docker inspect "$name" > /dev/null 2>&1 || docker create -q --name "$name" "$@" > /dev/null
-    # Docker can find a port in use for a moment. Show who has it, and try again.
-    for _ in 1 2 3 4 5; do
-        if docker start "$name" > /dev/null; then return; fi
-        ss -Htulnp
-        sleep 5
-    done
+    if docker start "$name" > /dev/null; then return; fi
+    ss -Htulnp
     return 1
 }
 
@@ -119,7 +115,8 @@ dns() {
 }
 
 http() {
-    container caddy -p 443:443 -p 443:443/udp \
+    # Only on this address, because GitHub's runners have a program of their own on 127.0.0.2:443.
+    container caddy -p 127.0.0.1:443:443 -p 127.0.0.1:443:443/udp \
         -v "$src/ext/curl/tests/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2
     wait_for Caddy curl -fsk https://localhost/ping
     # The tests expect a certificate that the system trusts.
@@ -139,8 +136,8 @@ failed=0
 for i in "${!names[@]}"; do
     if wait "${pids[$i]}"; then
         echo "${names[$i]}: ready"
-        # They print something when they needed a second attempt.
-        case ${names[$i]} in databases | http) cat "$log/${names[$i]}" ;; esac
+        # This prints something when SQL Server needed another attempt.
+        if [ "${names[$i]}" = databases ]; then cat "$log/databases"; fi
     else
         failed=1
         echo "${names[$i]}: failed"
