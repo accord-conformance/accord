@@ -1289,6 +1289,10 @@ test = "php-src:Zend/tests/bug55007.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:Zend/tests/bug55509.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:Zend/tests/bug60611.phpt"
 reason = "not examined yet (fail)"
 
@@ -1546,6 +1550,10 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:Zend/tests/bug74084.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:Zend/tests/bug74093.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -11925,6 +11933,14 @@ test = "php-src:ext/curl/tests/bug73147.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/curl/tests/bug76675.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/curl/tests/bug77535.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/curl/tests/bug77711.phpt"
 reason = "not examined yet (fail)"
 
@@ -12153,6 +12169,10 @@ test = "php-src:ext/curl/tests/curl_file_upload_stream.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/curl/tests/curl_getinfo_CURLINFO_CERTINFO.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/curl/tests/curl_getinfo_CURLINFO_CONN_ID.phpt"
 reason = "not examined yet (fail)"
 
@@ -12237,6 +12257,14 @@ test = "php-src:ext/curl/tests/curl_pause_001.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/curl/tests/curl_persistent_share_001.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/curl/tests/curl_persistent_share_002.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/curl/tests/curl_persistent_share_003.phpt"
 reason = "not examined yet (fail)"
 
@@ -12253,6 +12281,10 @@ test = "php-src:ext/curl/tests/curl_persistent_share_006.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/curl/tests/curl_post_large_string.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/curl/tests/curl_prereqfunction_throws_abort.phpt"
 reason = "not examined yet (fail)"
 
@@ -12266,6 +12298,14 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/curl/tests/curl_progressfunction_throws_abort.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/curl/tests/curl_pushfunction.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/curl/tests/curl_pushfunction_trampoline.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -12310,6 +12350,10 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/curl/tests/curl_setopt_CURLOPT_DEBUGFUNCTION.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/curl/tests/curl_setopt_CURLOPT_INFILESIZE_LARGE.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -12442,6 +12486,10 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/curl/tests/gh16802.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/curl/tests/gh18458.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -17417,6 +17465,10 @@ test = "php-src:ext/dom/tests/oom_xpath_quote_single.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/dom/tests/parentnode_childnode_too_long_text.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/dom/tests/php_function_edge_cases.phpt"
 reason = "not examined yet (fail)"
 
@@ -18381,6 +18433,14 @@ test = "php-src:ext/gd/tests/bug77270.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/gd/tests/bug77272.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/gd/tests/bug77479.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/gd/tests/bug77943.phpt"
 reason = "not examined yet (fail)"
 
@@ -19042,6 +19102,10 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/hash/tests/gost.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/hash/tests/gost_snefru_512mib.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -23377,7 +23441,231 @@ test = "php-src:ext/mbstring/tests/zh_CN_default_encodings.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/mysqli/tests/042.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/043.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/045.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/046.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/047.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/056.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/057.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/058.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/059.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/062.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/063.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/064.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/065.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/066.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/067.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/070.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/071.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/072.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/char_text_big_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/char_text_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/datetime_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/float_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/identical_fetch_row.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/integer_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/mysql_functions.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/smallint_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/system_variable.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/tinyint_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/unsigned_integer_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/user_db_variable.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_fetch/varied_data_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/char_text_big_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/char_text_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/datetime_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/integer_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/send_long_data.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/smallint_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/tinyint_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bind_insert/varied_data_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug28817.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug29311.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug34785.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug34810.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug36420.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug36745.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/mysqli/tests/bug36802.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug39457.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug42378.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug46109.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug47050.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug49027.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug49442.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug52082.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug53503.phpt"
+reason = "not examined yet (harness-error)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug54221.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug54674.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug55582.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -23385,7 +23673,103 @@ test = "php-src:ext/mysqli/tests/bug62885.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/mysqli/tests/bug63398.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug64726.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug67839.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug67983.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug68077.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug70949.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug72489.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug73462.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug73800.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug73949.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug74547.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug74779.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug74968.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug75018.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug76386.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug77956.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug79084_collision.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug79375.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug80837.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug81335.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug_bits.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/bug_mysql_49406.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/mysqli/tests/deprecated_constants.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/fetch/mysqli_fetch_all.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/gh12107.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -23393,7 +23777,35 @@ test = "php-src:ext/mysqli/tests/gh17900.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/mysqli/tests/gh20968.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/gh22854.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/mysqli/tests/gh24293.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/gh7837.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/gh8267.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/gh8978.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/gh9841.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/ghsa-2pc2-jj6q-5rph.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -23617,7 +24029,115 @@ test = "php-src:ext/mysqli/tests/ghsa-r6x9-5r99-36j7-stmt-row-short-length-time.
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/mysqli/tests/gracefull_fail_on_empty_result_set.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_affected_rows.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_affected_rows_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_allow_local_infile_overrides_local_infile_directory.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_autocommit_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_begin_transaction.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_change_user.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_change_user_insert_id.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_change_user_locks_temporary.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_change_user_new.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_change_user_prepared_statements.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_change_user_rollback.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_change_user_set_names.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/mysqli/tests/mysqli_class_mysqli_driver_interface.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_class_mysqli_interface.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_class_mysqli_properties_no_conn.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_class_mysqli_result_interface.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_class_mysqli_stmt_interface.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_close_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_commit_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect_attr.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect_errno.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect_error.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect_oo_defaults.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect_port.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_connect_twice.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -23626,6 +24146,14 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/mysqli/tests/mysqli_constants_categories.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_data_seek.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_data_seek_oo.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -23645,8 +24173,200 @@ test = "php-src:ext/mysqli/tests/mysqli_driver_unclonable.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_dump_debug_info.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_dump_debug_info_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_errno.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_errno_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_error.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_error_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_error_unicode.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_execute_query.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_execute_query_leak.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_expire_password.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_all_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_array.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_array_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_assoc_bit.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_column.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_field_direct.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_field_direct_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_field_flags.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_lengths.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_lengths_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_object.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_object_no_constructor.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_object_oo.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_field_count.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_field_seek.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_field_tell.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_charset.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_client_stats.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_client_stats_implicit_free.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_client_stats_off.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_client_stats_ps.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_client_stats_skipped.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_connection_stats.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_connection_stats_off.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_get_info_deprecations.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/mysqli/tests/mysqli_incomplete_initialization.phpt"
 reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_init.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_insert_id.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_insert_id_variation.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_kill.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_local_infile_default_off.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_local_infile_directory_access_allowed.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_local_infile_directory_access_denied.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_local_infile_directory_vs_open_basedir.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_local_infile_set_on.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_max_links.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_multi_query.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_mysqlnd_read_timeout.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_mysqlnd_read_timeout_zero.phpt"
+reason = "not examined yet (harness-error)"
 
 [[fail]]
 test = "php-src:ext/mysqli/tests/mysqli_thread_safe.phpt"
@@ -25553,11 +26273,275 @@ test = "php-src:ext/pcre/tests/split2.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/pdo/tests/bug_36428.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_36798.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_38253.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_42917.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_43139.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_44173.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_44409.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_46292.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_52098.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_60665.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_64172.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_69356.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/bug_77849.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/pdo/tests/bug_77849_2.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/pdo/tests/bug_79106_collision.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/get_gc_bound_params.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/gh20553.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_010.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_013.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_014.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_015.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_023.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_025.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_026.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_027.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_029.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_030.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_031.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_034.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_035.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/pdo/tests/pdo_036.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_038.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_039.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_bindcolumn_unknown_column.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_constructor_option_argnum.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_basic.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_by_ref_constructor.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_change_ctor_args_during_fetch1.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_change_ctor_args_during_fetch2.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_change_ctor_args_during_fetch3.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_change_ctor_args_during_fetch4.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_change_ctor_args_during_fetch5.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_ctor_with_named_arguments.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_ctor_with_named_arguments_positional_after_named.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_opaque_object.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_private_constructor.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_with_classtype_flag.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_class_with_serialize_flag.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_func_001.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_function_incorrect_call.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_function_incorrect_callables.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_function_overload_statement_class.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_function_with_grouping.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_function_with_unique.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_function_with_unique_and_grouping.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_lazy_as_default.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_fetch_lazy_as_not_default.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_oracle_nulls_invalid.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_persistent_statement_class.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_set_fetch_mode_errors.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_setfetchmode_atomic.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_setfetchmode_reentrant_fetch.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_setfetchmode_reentrant_setmode.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_stmt_class_ctor_errors.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_stmt_class_ctor_errors_cannot_find_class.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_stmt_cyclic_references.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_stmt_fetchobject_ctor_args.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pdo_stmt_fetchobject_ctor_args_after_default.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -25566,6 +26550,10 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/pdo/tests/pdorow.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo/tests/pecl_bug_5217.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -25589,7 +26577,15 @@ test = "php-src:ext/pdo_sqlite/tests/bug70862.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/pdo_sqlite/tests/bug81740.phpt"
+reason = "not examined yet (timeout)"
+
+[[fail]]
 test = "php-src:ext/pdo_sqlite/tests/bug_44159_sqlite_version.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/pdo_sqlite/tests/common.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -33101,6 +34097,10 @@ test = "php-src:ext/sqlite3/tests/sqlite3stmt_getsql_expanded.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/standard/tests/GHSA-96wq-48vp-hh57.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/standard/tests/array/GHSA-h96m-rvf9-jgm2.phpt"
 reason = "not examined yet (crash)"
 
@@ -36069,6 +37069,10 @@ test = "php-src:ext/standard/tests/general_functions/ghsa-wxf2-5vpc-9r32-utf8.ph
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/standard/tests/general_functions/header_over_4gib.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/standard/tests/general_functions/headers_sent_by_ref_args.phpt"
 reason = "not examined yet (fail)"
 
@@ -38233,6 +39237,10 @@ test = "php-src:ext/standard/tests/streams/stream_context_set_params_notificatio
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/standard/tests/streams/stream_copy_to_stream_file_to_file_over_2gb.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/standard/tests/streams/stream_copy_to_stream_file_to_socket_maxlen.phpt"
 reason = "not examined yet (fail)"
 
@@ -38774,6 +39782,10 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/standard/tests/strings/gh15552.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/standard/tests/strings/gh15613.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -39501,6 +40513,10 @@ test = "php-src:ext/tidy/tests/open_basedir_failure_config.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/tidy/tests/parsing_file_too_large.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/tidy/tests/reparse_node.phpt"
 reason = "not examined yet (fail)"
 
@@ -39766,6 +40782,18 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/uri/tests/rfc3986/equivalence/equals_true_normalization2.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/uri/tests/rfc3986/general/GHSA-mg3p-mxj9-g2mm-1.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/uri/tests/rfc3986/general/GHSA-mg3p-mxj9-g2mm-2.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/uri/tests/rfc3986/general/GHSA-mg3p-mxj9-g2mm-3.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
