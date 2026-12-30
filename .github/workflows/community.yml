@@ -1,0 +1,46 @@
+# Runs Accord's own tests on every engine. Each must pass on the reference engine, or have a reviewed
+# verdict that says why not (SPEC §8). `cargo test` checks the rules that need no engine.
+name: Community
+on:
+  pull_request:
+    paths:
+      - .github/workflows/community.yml
+      - corpus/community/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: community-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [php-rust, zend, zphp]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    name: community on ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: accord
+        uses: ./action
+        with:
+          engine: ${{ matrix.engine }}
+          corpus: community
+      - name: Check that each test passes on Zend or has a verdict
+        if: ${{ !cancelled() && matrix.engine == 'zend' }}
+        shell: bash
+        env:
+          RESULTS: ${{ steps.accord.outputs.results }}
+        run: |
+          problems=$(jq -r '.results[]
+            | select(.status != "pass" and .verdict != "disputed" and .verdict != "implementation-defined")
+            | "- `\(.test)`: \(.status)"' "$RESULTS")
+          if [ -n "$problems" ]; then
+            printf 'These tests do not pass on Zend, and have no verdict `disputed` or `implementation-defined`:\n\n%s\n' "$problems" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

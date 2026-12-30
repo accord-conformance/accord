@@ -15,7 +15,7 @@ use regex::Regex;
 use crate::classification::Classification;
 use crate::php_src::{REPO, Release};
 use crate::results::Results;
-use crate::run::{find_tests, glob, resolve};
+use crate::run::{COMMUNITY_DIR, Source, find_tests, glob, resolve};
 use crate::{Result, at};
 
 /// The heuristics of SPEC §3, in its order.
@@ -52,6 +52,9 @@ pub struct Args {
     /// Where php-src is checked out
     #[arg(long, default_value = "corpus/php-src")]
     corpus_dir: PathBuf,
+    /// Where Accord's own tests are, which can have reviewed verdicts too
+    #[arg(long, value_name = "DIR", default_value = COMMUNITY_DIR)]
+    community_dir: PathBuf,
     /// The reviewed verdicts
     #[arg(long, value_name = "DIR", default_value = "classification")]
     classification: PathBuf,
@@ -72,7 +75,10 @@ pub fn run(args: &Args) -> Result<String> {
         ));
     }
     let mut tests = Vec::new();
-    find_tests(&args.corpus_dir, "", &mut tests)?;
+    find_tests(Source::PhpSrc, &args.corpus_dir, &mut tests)?;
+    if args.check {
+        find_tests(Source::Community, &args.community_dir, &mut tests)?;
+    }
     tests.sort();
     if args.check {
         return check(&classification, &tests, &release);
@@ -119,7 +125,7 @@ fn check(classification: &Classification, tests: &[TestId], release: &Release) -
     }
     if problems.is_empty() {
         Ok(format!(
-            "{} of {} tests in {} have a reviewed verdict",
+            "{} of {} tests in {} and Accord's own have a reviewed verdict",
             applied.verdicts.len(),
             tests.len(),
             release.tag

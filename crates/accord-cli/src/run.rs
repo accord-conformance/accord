@@ -24,6 +24,16 @@ use crate::{Result, at};
 const SUPPORTED_TAG: &str = "php-8.6.1";
 const SUPPORTED_RUN_TESTS: &str = "a31c4804b50f247124088e2197755811663982f6";
 
+/// Accord's own tests (SPEC §8), relative to the root of the repository.
+pub const COMMUNITY_DIR: &str = "corpus/community";
+
+/// Where a test comes from. The names are the first part of a test ID.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+pub enum Source {
+    PhpSrc,
+    Community,
+}
+
 #[derive(clap::Args)]
 pub struct Args {
     /// The engine's engine.toml
@@ -32,6 +42,9 @@ pub struct Args {
     /// Use this program instead of building the engine
     #[arg(long)]
     binary: Option<PathBuf>,
+    /// The tests to run
+    #[arg(long, value_enum, value_delimiter = ',', default_value = "php-src,community")]
+    corpus: Vec<Source>,
     /// Run only tests whose ID matches, e.g. 'php-src:Zend/tests/**'; can be repeated
     #[arg(long)]
     filter: Vec<String>,
@@ -53,6 +66,9 @@ pub struct Args {
     /// Where php-src is checked out
     #[arg(long, default_value = "corpus/php-src")]
     corpus_dir: PathBuf,
+    /// Where Accord's own tests are
+    #[arg(long, value_name = "DIR", default_value = COMMUNITY_DIR)]
+    community_dir: PathBuf,
     /// The reviewed verdicts
     #[arg(long, value_name = "DIR", default_value = "classification")]
     classification: PathBuf,
@@ -91,6 +107,9 @@ struct EngineRef<'a> {
 struct Corpus<'a> {
     #[serde(rename = "php-src")]
     php_src: PhpSrc<'a>,
+    /// The tests are part of Accord, so this is the commit of the harness.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    community: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -119,7 +138,13 @@ pub fn run(args: &Args) -> Result<String> {
     let resolved_at = utc(SystemTime::now());
     let release = resolve(&args.repo, args.php_src.as_deref(), &args.corpus_dir)?;
     let mut tests = Vec::new();
-    find_tests(&args.corpus_dir, "", &mut tests)?;
+    for (source, dir) in
+        [(Source::PhpSrc, &args.corpus_dir), (Source::Community, &args.community_dir)]
+    {
+        if args.corpus.contains(&source) {
+            find_tests(source, dir, &mut tests)?;
+        }
+    }
     tests.retain(|t| filters.is_empty() || filters.iter().any(|f| f.is_match(&t.to_string())));
     if tests.is_empty() {
         return Err("no tests match".to_owned());
@@ -152,13 +177,22 @@ pub fn run(args: &Args) -> Result<String> {
     let started_at = utc(SystemTime::now());
     let (total, finished) = (tests.len(), AtomicUsize::new(0));
     let live = std::io::stderr().is_terminal();
-    let outcomes = accord_runner::run(&ready.engine, &options, &args.corpus_dir, tests, |_| {
-        let count = finished.fetch_add(1, Ordering::Relaxed) + 1;
-        if live && (count.is_multiple_of(50) || count == total) {
-            eprint!("\r{count}/{total}");
+    // Sorted by ID, so the community tests come first.
+    let (community, php_src): (Vec<_>, Vec<_>) =
+        tests.into_iter().partition(|t| t.source() == "community");
+    let mut outcomes = Vec::with_capacity(total);
+    for (dir, tests) in [(&args.community_dir, community), (&args.corpus_dir, php_src)] {
+        if tests.is_empty() {
+            continue;
         }
-    })
-    .map_err(|e| e.to_string())?;
+        let done = accord_runner::run(&ready.engine, &options, dir, tests, |_| {
+            let count = finished.fetch_add(1, Ordering::Relaxed) + 1;
+            if live && (count.is_multiple_of(50) || count == total) {
+                eprint!("\r{count}/{total}");
+            }
+        });
+        outcomes.extend(done.map_err(|e| e.to_string())?);
+    }
     if live {
         eprintln!();
     }
@@ -185,6 +219,7 @@ pub fn run(args: &Args) -> Result<String> {
         engine: EngineRef { name: &config.name, version: &ready.version, digest: &ready.digest },
         corpus: Corpus {
             php_src: PhpSrc { tag: &release.tag, commit: &release.commit, resolved_at },
+            community: args.corpus.contains(&Source::Community).then_some(env!("ACCORD_COMMIT")),
         },
         started_at,
         results,
@@ -241,8 +276,17 @@ pub fn resolve(repo: &str, tag: Option<&str>, dir: &Path) -> Result<Release> {
     Ok(release.clone())
 }
 
-/// Every `.phpt` file that `run-tests.php` would find (lines 769-773 and 1096-1131).
-pub fn find_tests(root: &Path, dir: &str, tests: &mut Vec<TestId>) -> Result<()> {
+/// Every `.phpt` file in `root`. For php-src, those that `run-tests.php` would find (lines
+/// 769-773 and 1096-1131).
+pub fn find_tests(source: Source, root: &Path, tests: &mut Vec<TestId>) -> Result<()> {
+    find_tests_in(source, root, "", tests)
+}
+
+fn find_tests_in(source: Source, root: &Path, dir: &str, tests: &mut Vec<TestId>) -> Result<()> {
+    let (prefix, top) = match source {
+        Source::PhpSrc => ("php-src", Some(["Zend", "ext", "sapi", "tests"])),
+        Source::Community => ("community", None),
+    };
     let path = root.join(dir);
     for entry in fs::read_dir(&path).map_err(at(&path))? {
         let entry = entry.map_err(at(&path))?;
@@ -250,11 +294,11 @@ pub fn find_tests(root: &Path, dir: &str, tests: &mut Vec<TestId>) -> Result<()>
         let Some(name) = name.to_str().filter(|n| !n.starts_with('.')) else { continue };
         let child = if dir.is_empty() { name.to_owned() } else { format!("{dir}/{name}") };
         if entry.file_type().map_err(at(&path))?.is_dir() {
-            if !dir.is_empty() || ["Zend", "ext", "sapi", "tests"].contains(&name) {
-                find_tests(root, &child, tests)?;
+            if !dir.is_empty() || top.is_none_or(|top| top.contains(&name)) {
+                find_tests_in(source, root, &child, tests)?;
             }
         } else if !dir.is_empty() && name.ends_with(".phpt") {
-            tests.push(format!("php-src:{child}").parse().map_err(|e| format!("{e}"))?);
+            tests.push(format!("{prefix}:{child}").parse().map_err(|e| format!("{e}"))?);
         }
     }
     Ok(())

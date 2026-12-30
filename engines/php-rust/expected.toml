@@ -1,6 +1,46 @@
 # Tests that this engine is known to fail (SPEC §5). Maintained with `accord expect`, see README.md.
 
 [[fail]]
+test = "community:array/splice_returns_string_keys.phpt"
+reason = "numbers all removed elements again"
+
+[[fail]]
+test = "community:file/fgetcsv_reads_quoted_line_breaks.phpt"
+reason = "reads only one line for each record"
+
+[[fail]]
+test = "community:filter/sanitize_encoded_and_add_slashes.phpt"
+reason = "returns the value unchanged, because it has no such filters"
+
+[[fail]]
+test = "community:filter/validate_int_rejects_leading_zeros.phpt"
+reason = "accepts leading zeros"
+
+[[fail]]
+test = "community:json/decode_rejects_invalid_numbers.phpt"
+reason = "does not check JSON's rules for zeros and decimal points"
+
+[[fail]]
+test = "community:math/round_uses_the_decimal_value.phpt"
+reason = "multiplies and rounds the binary value"
+
+[[fail]]
+test = "community:serialize/unserialize_honors_allowed_classes.phpt"
+reason = "ignores the options argument"
+
+[[fail]]
+test = "community:string/levenshtein_uses_the_costs.phpt"
+reason = "ignores the costs"
+
+[[fail]]
+test = "community:string/number_format_negative_decimals.phpt"
+reason = "treats negative decimals as 0"
+
+[[fail]]
+test = "community:string/strip_tags_keeps_allowed_tags.phpt"
+reason = "ignores the allowed tags"
+
+[[fail]]
 test = "php-src:Zend/tests/67468.phpt"
 reason = "not examined yet (fail)"
 
