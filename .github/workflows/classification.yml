@@ -1,0 +1,22 @@
+# Checks the reviewed verdicts against the tests of the newest php-src release (SPEC §6).
+name: Classification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/classification.yml
+      - classification/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: verdicts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - shell: bash
+        run: cargo run --locked -p accord-cli -- classify --check 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

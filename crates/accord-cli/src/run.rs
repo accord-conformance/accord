@@ -13,6 +13,7 @@ use accord_runner::{Options, Outcome, User};
 use regex::Regex;
 use serde::Serialize;
 
+use crate::classification::Classification;
 use crate::engine::Config;
 use crate::git::{checkout, git};
 use crate::php_src::{REPO, Release, Releases};
@@ -52,6 +53,9 @@ pub struct Args {
     /// Where php-src is checked out
     #[arg(long, default_value = "corpus/php-src")]
     corpus_dir: PathBuf,
+    /// The reviewed verdicts
+    #[arg(long, value_name = "DIR", default_value = "classification")]
+    classification: PathBuf,
     /// The php-src repository to read
     #[arg(long, default_value = REPO)]
     repo: String,
@@ -111,6 +115,7 @@ struct Entry<'a> {
 pub fn run(args: &Args) -> Result<String> {
     let config = Config::read(&args.engine)?;
     let filters = args.filter.iter().map(|f| glob(f)).collect::<Result<Vec<_>>>()?;
+    let classification = Classification::read(&args.classification)?;
     let resolved_at = utc(SystemTime::now());
     let release = resolve(&args.repo, args.php_src.as_deref(), &args.corpus_dir)?;
     let mut tests = Vec::new();
@@ -120,6 +125,11 @@ pub fn run(args: &Args) -> Result<String> {
         return Err("no tests match".to_owned());
     }
     tests.sort();
+    // An entry for a test that is not run is not a mistake here; `classify --check` finds those.
+    let reviewed = classification.apply(&tests);
+    if !reviewed.conflicts.is_empty() {
+        return Err(format!("conflicting verdicts:\n{}", reviewed.conflicts.join("\n")));
+    }
 
     let binary = match &args.binary {
         Some(binary) => binary.clone(),
@@ -158,7 +168,13 @@ pub fn run(args: &Args) -> Result<String> {
         .map(|o| Entry {
             test: &o.test,
             status: o.status,
-            verdict: o.verdict,
+            // The runner sets a verdict only for XLEAK, which is always zend-artifact (SPEC §7).
+            verdict: match o.verdict {
+                Verdict::Unclassified => {
+                    reviewed.verdicts.get(&o.test).copied().unwrap_or_default()
+                }
+                verdict => verdict,
+            },
             duration_ms: o.duration_ms,
             diff: o.diff.as_deref(),
             exit_code: o.exit_code,

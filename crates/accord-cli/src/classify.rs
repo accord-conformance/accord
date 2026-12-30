@@ -1,6 +1,7 @@
-//! `accord classify`: tests that may be `zend-artifact` (SPEC §3).
+//! `accord classify`: tests that may be `zend-artifact`, and a check of the reviewed verdicts
+//! (SPEC §3, §6).
 //!
-//! Only lists candidates. A verdict needs an entry in `classification/` that people have reviewed.
+//! It never writes a verdict. That needs an entry in `classification/` that people have reviewed.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -11,6 +12,7 @@ use accord_core::{Status, TestId};
 use accord_phpt::Test;
 use regex::Regex;
 
+use crate::classification::Classification;
 use crate::php_src::{REPO, Release};
 use crate::results::Results;
 use crate::run::{find_tests, glob, resolve};
@@ -29,9 +31,12 @@ const HEURISTICS: [&str; 7] = [
 
 #[derive(clap::Args)]
 pub struct Args {
-    /// List the tests that match a zend-artifact heuristic
-    #[arg(long, required = true)]
+    /// List the tests that match a zend-artifact heuristic and have no reviewed verdict
+    #[arg(long, required_unless_present = "check", conflicts_with = "check")]
     candidates: bool,
+    /// Fail if entries conflict or match no test
+    #[arg(long, conflicts_with_all = ["filter", "from", "output"])]
+    check: bool,
     /// Look only at tests whose ID matches, e.g. 'php-src:Zend/tests/**'; can be repeated
     #[arg(long)]
     filter: Vec<String>,
@@ -47,12 +52,16 @@ pub struct Args {
     /// Where php-src is checked out
     #[arg(long, default_value = "corpus/php-src")]
     corpus_dir: PathBuf,
+    /// The reviewed verdicts
+    #[arg(long, value_name = "DIR", default_value = "classification")]
+    classification: PathBuf,
     /// The php-src repository to read
     #[arg(long, default_value = REPO)]
     repo: String,
 }
 
 pub fn run(args: &Args) -> Result<String> {
+    let classification = Classification::read(&args.classification)?;
     let filters = args.filter.iter().map(|f| glob(f)).collect::<Result<Vec<_>>>()?;
     let runs = args.from.iter().map(|p| Results::read(p)).collect::<Result<Vec<_>>>()?;
     let release = resolve(&args.repo, args.php_src.as_deref(), &args.corpus_dir)?;
@@ -64,27 +73,60 @@ pub fn run(args: &Args) -> Result<String> {
     }
     let mut tests = Vec::new();
     find_tests(&args.corpus_dir, "", &mut tests)?;
+    tests.sort();
+    if args.check {
+        return check(&classification, &tests, &release);
+    }
     tests.retain(|t| filters.is_empty() || filters.iter().any(|f| f.is_match(&t.to_string())));
 
+    let reviewed = classification.apply(&tests).verdicts;
     let heuristics = Heuristics::new();
+    let mut done = 0;
     let mut candidates = BTreeMap::new();
     let mut unreadable = Vec::new();
     for id in &tests {
         match Test::read(&args.corpus_dir.join(id.path())) {
             Ok(test) => {
                 let matches = heuristics.matches(&test);
-                if !matches.is_empty() {
+                if matches.is_empty() {
+                    continue;
+                }
+                if reviewed.contains_key(id) {
+                    done += 1;
+                } else {
                     candidates.insert(id.clone(), matches);
                 }
             }
             Err(error) => unreadable.push(format!("`{id}`: {error}")),
         }
     }
-    unreadable.sort();
-    let list = report(&release, tests.len(), &candidates, &unreadable, &runs);
+    let list = report(&release, tests.len(), done, &candidates, &unreadable, &runs);
     let Some(path) = &args.output else { return Ok(list) };
     fs::write(path, list + "\n").map_err(at(path))?;
     Ok(format!("{}: {} candidates in {} tests", path.display(), candidates.len(), tests.len()))
+}
+
+fn check(classification: &Classification, tests: &[TestId], release: &Release) -> Result<String> {
+    let applied = classification.apply(tests);
+    let mut problems = Vec::new();
+    for (title, list) in [
+        ("Entries that conflict", &applied.conflicts),
+        ("Entries that match no test", &applied.unused),
+    ] {
+        if !list.is_empty() {
+            problems.push(format!("{title} in {}:\n- {}", release.tag, list.join("\n- ")));
+        }
+    }
+    if problems.is_empty() {
+        Ok(format!(
+            "{} of {} tests in {} have a reviewed verdict",
+            applied.verdicts.len(),
+            tests.len(),
+            release.tag
+        ))
+    } else {
+        Err(problems.join("\n\n"))
+    }
 }
 
 /// A heuristic, as an index into `HEURISTICS`, and the text that matched it.
@@ -132,6 +174,7 @@ impl Heuristics {
 fn report(
     release: &Release,
     total: usize,
+    reviewed: usize,
     candidates: &BTreeMap<TestId, Vec<Match>>,
     unreadable: &[String],
     runs: &[Results],
@@ -139,7 +182,8 @@ fn report(
     let tag = &release.tag;
     let mut out = format!(
         "# `zend-artifact` candidates in {tag}\n\n\
-         {} of {total} tests match a heuristic of SPEC §3. A match is only a suggestion: a test can use a\n\
+         {} of {total} tests match a heuristic of SPEC §3 and have no reviewed verdict. {reviewed} more match and\n\
+         are reviewed. A match is only a suggestion: a test can use a\n\
          listed setting or function and still check behavior that every engine should have. Each candidate\n\
          is scored until an entry in `classification/` that people have reviewed says otherwise.\n\n\
          | Heuristic | Candidates |",

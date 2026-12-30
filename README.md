@@ -10,9 +10,9 @@ reproducible results at <https://accord-conformance.github.io/results/>.
 
 Milestone M2: every night, Accord runs php-src's command-line tests on [php-rust](engines/php-rust),
 [zphp](engines/zphp) and the reference engine, [Zend](engines/zend). On Zend, its results match php-src's
-own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are in progress (M3), with
-[a list of candidates](docs/classification-candidates/php-8.6.1.md) to review: until then, a failure can
-also mean that a test checks something specific to Zend. Tests that need CGI are not supported yet.
+own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are in progress (M3): those for
+`Zend/tests` are in [`classification/`](classification), and [the other candidates](docs/classification-candidates/php-8.6.1.md)
+are still to be reviewed. Until then, a failure can also mean that a test checks something specific to Zend. Tests that need CGI are not supported yet.
 
 ## Running tests
 
@@ -64,6 +64,16 @@ that may be of that kind, with the heuristics of SPEC §3:
 [The candidates in php-8.6.1](docs/classification-candidates/php-8.6.1.md) come from this command and
 [the results of 2026-12-29](https://github.com/accord-conformance/results/tree/main/submissions). The list
 excludes nothing: a test stays in the score until a reviewed entry in `classification/` says otherwise.
+Each `.toml` file there can hold many entries:
+
+    [[entry]]
+    match = "php-src:Zend/tests/partial_application/pipe_optimization_*.phpt"
+    verdict = "zend-artifact" # or "normative", to keep the tests in the score and off the list
+    rationale = "compares Zend's compiled code"
+
+`accord run` writes these verdicts into its results. `accord classify --check` finds entries that
+contradict each other or match no test, and runs on every pull request that changes them.
+SPEC §2 says who may approve one.
 
 ## Nightly run
 

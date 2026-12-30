@@ -199,6 +199,7 @@ fn run_writes_a_valid_result_file() {
         Command::new(env!("CARGO_BIN_EXE_accord"))
             .args(["run", "--engine", &engine, "--repo", &repo, "--output", &path("results.json")])
             .args(["--corpus-dir", &path("php-src"), "--engine-cache", &path("cache")])
+            .args(["--classification", &path("classification")])
             .args(extra)
             .env("GIT_CONFIG_COUNT", "1")
             .env("GIT_CONFIG_KEY_0", format!("url.{repo}.insteadOf"))
@@ -206,6 +207,10 @@ fn run_writes_a_valid_result_file() {
             .output()
             .unwrap()
     };
+    let entry = "[[entry]]\nmatch = \"php-src:Zend/tests/b/*.phpt\"\n\
+                 verdict = \"zend-artifact\"\nrationale = \"r\"\n";
+    fs::create_dir(path("classification")).unwrap();
+    fs::write(path("classification/x.toml"), entry).unwrap();
     let output = run(&[]);
     assert!(output.status.success(), "{}", text(&output.stderr));
     assert!(text(&output.stderr).contains("run-tests.php changed in php-8.6.2; using php-8.6.1"));
@@ -218,6 +223,9 @@ fn run_writes_a_valid_result_file() {
     assert_eq!(result["corpus"]["php-src"]["commit"], commit.as_str());
     let tests: Vec<_> = result["results"].as_array().unwrap().iter().map(|r| &r["test"]).collect();
     assert_eq!(tests, ["php-src:Zend/tests/a.phpt", "php-src:Zend/tests/b/fail.phpt"]);
+
+    assert_eq!(result["results"][0]["verdict"], "unclassified");
+    assert_eq!(result["results"][1]["verdict"], "zend-artifact");
 
     // The engine is already built, and a release can be chosen.
     let output = run(&["--php-src", "php-8.6.1", "--filter", "php-src:Zend/tests/*"]);
@@ -288,15 +296,16 @@ fn classify_lists_candidates_with_their_results() {
     let path = |name: &str| work.path().join(name).to_str().unwrap().to_owned();
     let run = results(work.path(), "r", "one", &["gc/a pass"]);
     let repo = format!("file://{}", upstream.dir.path().display());
+    fs::create_dir(path("verdicts")).unwrap();
     let classify = |extra: &[&str]| {
-        let mut args = vec!["classify", "--candidates", "--repo", &repo, "--php-src", "php-8.6.1"];
-        let dir = path("php-src");
-        args.extend(["--corpus-dir", &dir]);
+        let mut args = vec!["classify", "--repo", &repo, "--php-src", "php-8.6.1"];
+        let (dir, verdicts) = (path("php-src"), path("verdicts"));
+        args.extend(["--corpus-dir", &dir, "--classification", &verdicts]);
         args.extend(extra);
         accord(&args)
     };
 
-    let output = classify(&["--from", &run]);
+    let output = classify(&["--candidates", "--from", &run]);
     assert!(output.status.success(), "{}", text(&output.stderr));
     let list = text(&output.stdout);
     let link = "https://github.com/php/php-src/blob/php-8.6.1";
@@ -313,9 +322,30 @@ fn classify_lists_candidates_with_their_results() {
         assert!(list.contains(&part), "{part}\nnot in\n{list}");
     }
 
-    let output = classify(&["--filter", "php-src:Zend/**", "-o", &path("list.md")]);
+    let output = classify(&["--candidates", "--filter", "php-src:Zend/**", "-o", &path("list.md")]);
     assert!(text(&output.stdout).ends_with(": 1 candidates in 2 tests\n"));
     assert!(!fs::read_to_string(path("list.md")).unwrap().contains("ext/x"));
+
+    // A reviewed test is no longer a candidate, whatever its verdict is.
+    let write = |test: &str| {
+        let entry = format!(
+            "[[entry]]\nmatch = \"php-src:{test}\"\nverdict = \"normative\"\nrationale = \"r\"\n"
+        );
+        fs::write(path("verdicts/a.toml"), entry).unwrap();
+    };
+    write("Zend/tests/gc/a.phpt");
+    let list = text(&classify(&["--candidates"]).stdout);
+    assert!(list.contains("\n1 of 4 tests match") && !list.contains("gc/a.phpt"), "{list}");
+    let output = classify(&["--check"]);
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    assert_eq!(text(&output.stdout), "1 of 4 tests in php-8.6.1 have a reviewed verdict\n");
+    write("Zend/tests/typo.phpt");
+    let output = classify(&["--check"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        text(&output.stderr)
+            .contains("match no test in php-8.6.1:\n- `php-src:Zend/tests/typo.phpt`")
+    );
 }
 
 const EXPECTED: &str = r#"# About this file.

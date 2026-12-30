@@ -1,3 +1,4 @@
+mod classification;
 mod classify;
 mod compare;
 mod corpus_update;
@@ -31,7 +32,7 @@ enum Command {
     Compare(compare::Args),
     /// Update expected.toml from result files, or check them against it
     Expect(expect::Args),
-    /// List heuristic zend-artifact candidates
+    /// List tests that may be zend-artifact, or check the reviewed verdicts
     Classify(classify::Args),
     /// Build the static site from result files (planned for M5)
     Report(Planned),
