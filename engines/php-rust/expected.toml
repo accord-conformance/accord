@@ -24221,6 +24221,10 @@ test = "php-src:ext/mysqli/tests/mysqli_fetch_array.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_fetch_array_large.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/mysqli/tests/mysqli_fetch_array_oo.phpt"
 reason = "not examined yet (fail)"
 
@@ -24433,7 +24437,307 @@ test = "php-src:ext/mysqli/tests/mysqli_poll_mixing_insert_select.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_poll_reference.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_prepare.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_query.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_query_iterators.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_query_unicode.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_quote_string.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_real_connect.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_real_connect_pconn.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_real_escape_string_nobackslash.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_real_query.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_reap_async_query.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_reap_async_query_error.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_release_savepoint.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_report.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_report_new.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_result_invalid_mode.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_result_references.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_result_references_mysqlnd.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_result_unclonable.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_savepoint.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_set_opt.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_sqlstate.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_affected_rows.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_attr_get.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_attr_set.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_bind_param.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_bind_param_call_user_func.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_bind_result.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_bind_result_bit.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_bind_result_format.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_bind_result_references.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_bind_result_zerofill.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_close.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_close_killed_connection.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_data_seek.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_datatype_change.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_errno.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_error.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_execute.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_execute_bind.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_execute_stored_proc.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_fetch.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_fetch_bit.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_fetch_geom.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_field_count.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_free_result.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result2.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result_bit.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result_field_count.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result_geom.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result_metadata.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result_metadata_fetch_field.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result_seek.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_result_types.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_get_warnings.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_init.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_insert_id.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_multires.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_next_result_field_count.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_num_rows.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_param_count.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_prepare.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_reset.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_result_metadata.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_send_long_data.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_send_long_data_packet_size_mysqlnd.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_sqlstate.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_store_result.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_stmt_unclonable.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_thread_id.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
 test = "php-src:ext/mysqli/tests/mysqli_thread_safe.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_unclonable.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_use_result.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_warning_count.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/mysqli_warning_unclonable.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
@@ -24442,6 +24746,10 @@ reason = "not examined yet (fail)"
 
 [[fail]]
 test = "php-src:ext/mysqli/tests/protocol_stmt_row_fetch_data.phpt"
+reason = "not examined yet (fail)"
+
+[[fail]]
+test = "php-src:ext/mysqli/tests/ps_cursor_multiple_result_sets.phpt"
 reason = "not examined yet (fail)"
 
 [[fail]]
