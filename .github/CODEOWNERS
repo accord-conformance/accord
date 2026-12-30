@@ -1,5 +1,6 @@
 /crates/            @accord-conformance/core
 /schemas/           @accord-conformance/core
+/services/          @accord-conformance/core
 /classification/    @accord-conformance/classification
 /corpus/community/  @accord-conformance/classification
 /engines/zend/      @accord-conformance/core

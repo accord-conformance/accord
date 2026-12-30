@@ -12,7 +12,7 @@ Milestone M2: every night, Accord runs php-src's command-line tests on [php-rust
 [zphp](engines/zphp) and the reference engine, [Zend](engines/zend). On Zend, its results match php-src's
 own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are in progress (M3): those for
 `Zend/tests` are in [`classification/`](classification), and [the other candidates](docs/classification-candidates/php-8.6.1.md)
-are still to be reviewed. Until then, a failure can also mean that a test checks something specific to Zend. Tests that need CGI are not supported yet.
+are still to be reviewed. Until then, a failure can also mean that a test checks something specific to Zend.
 
 ## Running tests
 
@@ -25,6 +25,8 @@ This checks out the newest php-src release into `corpus/php-src`, builds the eng
 
 - `--binary <program>` uses a program that is already built.
 - `--php-src <tag>` uses an older release, to reproduce a result.
+- `--test-env services/env.toml` lets the tests use the servers below. Without it, tests that need one
+  are skipped.
 
 **Tests are programs that run with your permissions.** Use a container or a spare user account, and
 do not run them as root, because some tests behave differently then. Some tests send signals, and an
@@ -35,6 +37,15 @@ to read the engine.
     sudo useradd --system accord-tests
     sudo target/release/accord run --user "$(id -u accord-tests):$(id -g accord-tests)" \
         --engine engines/zphp/engine.toml
+
+### Servers
+
+About 1,400 tests talk to a server: MySQL, PostgreSQL, Firebird, SQL Server, LDAP, SNMP or DNS.
+[`services/`](services) starts them on Ubuntu, in the same way for every engine and with the
+configuration that php-src uses. It needs Docker and changes the system, so use it on a throwaway machine:
+
+    sudo services/install.sh
+    sudo services/start.sh
 
 To see what differs between two result files, of two engines or two runs:
 
