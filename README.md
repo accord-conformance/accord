@@ -34,7 +34,7 @@ engine that gets one of them wrong can end all your processes, including Accord.
 Accord as root and let it run the tests as a user that has no other processes. That user must be able
 to read the engine.
 
-    sudo useradd --system accord-tests
+    sudo useradd --system --uid 61000 accord-tests
     sudo target/release/accord run --user "$(id -u accord-tests):$(id -g accord-tests)" \
         --engine engines/zphp/engine.toml
 

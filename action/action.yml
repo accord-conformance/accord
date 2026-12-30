@@ -79,8 +79,9 @@ runs:
         if [ "$SERVICES" = true ]; then args+=(--test-env "$ACCORD/services/env.toml"); fi
         # php-src has tests that send signals. An engine that gets the process ID wrong can send them to
         # every process of the user, so the tests have a user of their own. It shares the group, so
-        # that it can read the engine.
-        id accord-tests > /dev/null 2>&1 || sudo useradd --system --no-user-group --gid "$(id -g)" accord-tests
+        # that it can read the engine. MySQL and PostgreSQL run as user 999 in their containers, and
+        # signals reach them there, so the user must not get that number.
+        id accord-tests > /dev/null 2>&1 || sudo useradd --system --uid 61000 --no-user-group --gid "$(id -g)" accord-tests
         sudo env PATH="$PATH" HOME="$HOME" "$ACCORD/target/release/accord" run "${args[@]}" \
           --user "$(id -u accord-tests):$(id -g)" | tee -a "$GITHUB_STEP_SUMMARY"
         sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/accord" "$HOME/.cargo"
@@ -89,6 +90,17 @@ runs:
       with:
         name: accord-${{ steps.prepare.outputs.name }}
         path: ${{ steps.run.outputs.results }}
+    - name: Check that the servers still run
+      if: inputs.services == 'true'
+      shell: bash
+      run: |
+        # Tests are skipped when their server is gone, so without this check nobody would notice.
+        stopped=$(docker ps -a --filter name=accord- --filter status=exited --format '{{.Names}}')
+        for name in $stopped; do
+          echo "::error::$name stopped during the tests: $(docker inspect -f 'exit code {{.State.ExitCode}}, out of memory: {{.State.OOMKilled}}, at {{.State.FinishedAt}}' "$name")"
+          docker logs --tail 20 "$name"
+        done
+        [ -z "$stopped" ]
     - name: Compare with the known failures
       shell: bash
       env:
