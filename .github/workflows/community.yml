@@ -30,6 +30,8 @@ jobs:
         with:
           engine: ${{ matrix.engine }}
           corpus: community
+          # None of these tests talks to a server.
+          services: false
       - name: Check that each test passes on Zend or has a verdict
         if: ${{ !cancelled() && matrix.engine == 'zend' }}
         shell: bash
