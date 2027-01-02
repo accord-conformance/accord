@@ -18,9 +18,6 @@ fn problems(path: &str, text: &[u8]) -> Vec<String> {
             return problems;
         }
     };
-    if let Some(section) = test.unsupported() {
-        problems.push(format!("Accord does not support --{section}-- yet"));
-    }
     let description = String::from_utf8_lossy(test.get("DESCRIPTION").unwrap_or_default());
     let origins: Vec<_> = description
         .lines()
@@ -92,6 +89,4 @@ fn mistakes_are_found() {
     ] {
         assert!(check(path, description).contains(problem), "{path} {description}");
     }
-    let cgi = b"--TEST--\nt\n--DESCRIPTION--\ndoc: https://www.php.net/a\n--GET--\na=1\n--FILE--\n--EXPECT--\n";
-    assert_eq!(problems("a/b.phpt", cgi), ["Accord does not support --GET-- yet"]);
 }
