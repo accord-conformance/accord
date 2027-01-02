@@ -9,7 +9,10 @@ build = { repo = "https://github.com/php/php-src", rev = "corpus", script = "bui
 [run]
 binary = "bin/php"
 ini_flag = "-d"
-sapis = ["cli"]
+sapis = ["cli", "cgi"]
+cgi = "bin/php-cgi"
+phpdbg = "bin/phpdbg"
 
 [probe]
 extensions = "php -m"
+extension_dir = "php -r echo(ini_get('extension_dir'));"

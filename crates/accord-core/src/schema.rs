@@ -8,6 +8,7 @@ pub enum Format {
     Divergences,
     Classification,
     PhpSrcRecord,
+    TestEnv,
     Result,
 }
 
@@ -19,6 +20,7 @@ impl Format {
             Self::Divergences => include_str!("../../../schemas/divergences.schema.json"),
             Self::Classification => include_str!("../../../schemas/classification.schema.json"),
             Self::PhpSrcRecord => include_str!("../../../schemas/php-src.schema.json"),
+            Self::TestEnv => include_str!("../../../schemas/test-env.schema.json"),
             Self::Result => include_str!("../../../schemas/result.schema.json"),
         }
     }

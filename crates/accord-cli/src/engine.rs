@@ -38,12 +38,15 @@ struct Run {
     #[serde(default)]
     args: Vec<String>,
     ini_flag: String,
+    cgi: Option<String>,
+    phpdbg: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
 struct Probe {
     extensions: String,
     version: Option<String>,
+    extension_dir: Option<String>,
 }
 
 /// A probed engine and how a result file describes it.
@@ -88,11 +91,14 @@ impl Config {
             .stdout(std::io::stderr())
             .status()
             .map_err(at(&script))?;
-        if !status.success() || !binary.is_file() {
+        let others = [&self.run.cgi, &self.run.phpdbg].into_iter().flatten();
+        let mut programs =
+            [&self.run.binary].into_iter().chain(others).map(|p| dir.join("out").join(p));
+        if let Some(missing) = programs.find(|p| !status.success() || !p.is_file()) {
             return Err(format!(
                 "{} did not build {} ({status})",
                 script.display(),
-                binary.display()
+                missing.display()
             ));
         }
         Ok(binary)
@@ -107,14 +113,24 @@ impl Config {
         // `PHP 8.6.1 (cli) (built: …)`: the rest differs from build to build.
         let version = version.lines().next().unwrap_or_default();
         let version = version.split(" (").next().unwrap_or_default().trim();
+        let extension_dir = self.probe.extension_dir.as_deref().map(probe).transpose()?;
+        // The other programs are at the same place next to this one, also if `--binary` gave it.
+        let depth = Path::new(&self.run.binary).components().count();
+        let root = binary.ancestors().nth(depth).unwrap_or(Path::new("/"));
+        let program =
+            |name: &Option<String>| name.as_ref().map(|n| root.join(n)).filter(|p| p.is_file());
+        let (cgi, phpdbg) = (program(&self.run.cgi), program(&self.run.phpdbg));
         let sum = output(Path::new("sha256sum"), [&binary])?;
         let digest = sum.trim_start_matches('\\').split_whitespace().next().unwrap_or_default();
         Ok(Ready {
             engine: Engine {
                 binary,
+                cgi,
+                phpdbg,
                 args: self.run.args.clone(),
                 ini_flag: self.run.ini_flag.clone(),
                 extensions: loaded_extensions(&extensions),
+                extension_dir: extension_dir.map(|dir| dir.trim().into()),
             },
             version: if version.is_empty() { "unknown".to_owned() } else { version.to_owned() },
             digest: format!("sha256:{digest}"),

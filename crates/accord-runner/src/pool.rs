@@ -8,8 +8,9 @@ use std::thread;
 use accord_core::{Status, TestId, Verdict};
 use accord_phpt::{Malformed, Test, conflict_keys};
 
-use crate::sandbox::Support;
-use crate::test_run::{self, Report};
+use crate::redirect::redirect;
+use crate::sandbox::{Sandbox, Support};
+use crate::test_run::{self, Extra, Report};
 use crate::{Engine, Options, Outcome};
 
 struct Job {
@@ -45,9 +46,11 @@ pub fn run(
         };
         Job { number, id, test, conflicts }
     });
-    // A test that conflicts with "all" runs alone, at the end (lines 1567-1572).
-    let (alone, together): (VecDeque<Job>, _) =
-        jobs.partition(|job| job.conflicts.iter().any(|k| k == "all"));
+    // A test that conflicts with "all" runs alone, at the end (lines 1567-1572). So does one that needs
+    // much memory.
+    let (alone, together): (VecDeque<Job>, _) = jobs.partition(|job| {
+        job.conflicts.iter().any(|k| k == "all") || job.test.as_ref().is_ok_and(Test::is_heavy)
+    });
 
     let outcomes = Mutex::new(Vec::new());
     for (waiting, workers) in [(together, options.jobs.max(1)), (alone, 1)] {
@@ -57,7 +60,7 @@ pub fn run(
             for _ in 0..workers {
                 scope.spawn(|| {
                     while let Some(job) = next(&queue, &changed) {
-                        let outcome = run_job(engine, options, &support, &job);
+                        let outcome = run_job(engine, options, &support, corpus, &job);
                         progress(&outcome);
                         outcomes.lock().expect("no panics").push(outcome);
                         queue
@@ -96,9 +99,18 @@ fn next(queue: &Mutex<Queue>, changed: &Condvar) -> Option<Job> {
     None
 }
 
-fn run_job(engine: &Engine, options: &Options, support: &Support, job: &Job) -> Outcome {
+fn run_job(
+    engine: &Engine,
+    options: &Options,
+    support: &Support,
+    corpus: &Path,
+    job: &Job,
+) -> Outcome {
+    let extra = options.environment.of(&job.id);
+    let start = Start { engine, options, support, number: job.number };
     let report = match &job.test {
-        Ok(test) => run_test(engine, options, support, job, test),
+        Ok(test) if test.has("REDIRECTTEST") => redirect(&start, corpus, &job.id, test, extra),
+        Ok(test) => start.run(job.id.path(), test, &extra),
         Err(error) => Report::without_run(Status::HarnessError, error.to_string()),
     };
     let leaks = job.test.as_ref().is_ok_and(|t| t.has("XLEAK"));
@@ -112,25 +124,40 @@ fn run_job(engine: &Engine, options: &Options, support: &Support, job: &Job) -> 
     }
 }
 
-fn run_test(
-    engine: &Engine,
-    options: &Options,
-    support: &Support,
-    job: &Job,
-    test: &Test,
-) -> Report {
-    let path = Path::new(job.id.path());
-    let name = path.file_name().expect("test IDs end with a file name");
-    let once = || {
-        let sandbox = support
-            .sandbox(job.number, path, test.uses_test_files())
-            .map_err(|e| format!("cannot prepare the test: {e}"))?;
-        test_run::run(engine, options, test, name, &sandbox)
-    };
-    let result = match once() {
-        Ok((_, true)) => once(),
-        result => result,
-    };
-    result
-        .map_or_else(|error| Report::without_run(Status::HarnessError, error), |(report, _)| report)
+/// What every test of a run has in common.
+pub struct Start<'a> {
+    pub engine: &'a Engine,
+    pub options: &'a Options,
+    pub support: &'a Support,
+    /// Names the directory, so only one test can use it at a time.
+    pub number: usize,
+}
+
+impl Start<'_> {
+    pub fn sandbox(
+        &self,
+        path: &str,
+        with_tests: bool,
+        other: Option<&Path>,
+    ) -> Result<Sandbox, String> {
+        self.support
+            .sandbox(self.number, Path::new(path), with_tests, other)
+            .map_err(|e| format!("cannot prepare the test: {e}"))
+    }
+
+    pub fn run(&self, path: &str, test: &Test, extra: &Extra) -> Report {
+        let name = Path::new(path).file_name().expect("test IDs end with a file name");
+        let once = || {
+            let sandbox = self.sandbox(path, test.uses_test_files(), extra.redirect.as_deref())?;
+            test_run::run(self.engine, self.options, test, name, &sandbox, extra)
+        };
+        let result = match once() {
+            Ok((_, true)) => once(),
+            result => result,
+        };
+        result.map_or_else(
+            |error| Report::without_run(Status::HarnessError, error),
+            |(report, _)| report,
+        )
+    }
 }

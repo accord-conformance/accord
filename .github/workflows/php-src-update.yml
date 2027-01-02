@@ -35,8 +35,10 @@ jobs:
           TAG: ${{ steps.release.outputs.tag }}
         run: |
           sudo sh engines/zend/setup.sh
+          sudo services/install.sh
+          sudo services/start.sh
           cargo run --release --locked -p accord-cli -- run --engine engines/zend/engine.toml \
-            --php-src "$TAG" -o "$RUNNER_TEMP/results.json" | tee "$RUNNER_TEMP/reference.md"
+            --test-env services/env.toml --php-src "$TAG" -o "$RUNNER_TEMP/results.json" | tee "$RUNNER_TEMP/reference.md"
       - uses: actions/upload-artifact@v7
         if: steps.reference.outcome == 'success'
         with:

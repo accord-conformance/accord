@@ -47,6 +47,14 @@ const SECTIONS: [&str; 34] = [
 const CGI_SECTIONS: [&str; 8] =
     ["GET", "POST", "GZIP_POST", "DEFLATE_POST", "POST_RAW", "PUT", "COOKIE", "EXPECTHEADERS"];
 
+/// The programs of PHP that tests can need.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sapi {
+    Cli,
+    Cgi,
+    Phpdbg,
+}
+
 /// A parsed `.phpt` file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Test {
@@ -110,6 +118,11 @@ impl Test {
                 "missing section --EXPECT--, --EXPECTF-- or --EXPECTREGEX--".to_owned(),
             ));
         }
+        // The commands for phpdbg are its input.
+        if let Some(commands) = self.get("PHPDBG").filter(|_| !self.has("STDIN")) {
+            let input = [commands, b"\n"].concat();
+            self.sections.insert("STDIN".to_owned(), input);
+        }
         Ok(())
     }
 
@@ -126,12 +139,15 @@ impl Test {
         self.get(section).filter(|text| !matches!(*text, b"" | b"0"))
     }
 
-    /// The first section that Accord cannot run yet (SPEC §7).
-    pub fn unsupported(&self) -> Option<&'static str> {
-        ["REDIRECTTEST", "PHPDBG", "CGI"]
-            .into_iter()
-            .find(|s| self.has(s))
-            .or_else(|| CGI_SECTIONS.into_iter().find(|s| self.non_empty(s).is_some()))
+    /// The program that runs the test: `isCGI`, lines 4081-4092, and line 2106.
+    pub fn sapi(&self) -> Sapi {
+        if self.has("PHPDBG") {
+            Sapi::Phpdbg
+        } else if self.has("CGI") || CGI_SECTIONS.iter().any(|s| self.non_empty(s).is_some()) {
+            Sapi::Cgi
+        } else {
+            Sapi::Cli
+        }
     }
 
     /// Whether the test mentions `.phpt` files, so that it may open or list them.
@@ -164,6 +180,15 @@ impl Test {
             return Some(Expectation::regex(text));
         }
         self.get("EXPECT").map(Expectation::exact)
+    }
+
+    /// Whether the test needs a large part of the machine's memory. Such tests check first that they may
+    /// run, or that enough memory is free.
+    pub fn is_heavy(&self) -> bool {
+        self.get("SKIPIF").is_some_and(|code| {
+            let code = String::from_utf8_lossy(code);
+            code.contains("RUN_RESOURCE_HEAVY_TESTS") || code.contains("/proc/meminfo")
+        })
     }
 
     /// Whether a failure is worth one retry (lines 3101-3124).
@@ -298,13 +323,22 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_sections() {
+    fn programs() {
         let with =
             |extra: &str| parse(&format!("--TEST--\n--FILE--\n--EXPECT--\n{extra}")).unwrap();
-        assert_eq!(with("").unsupported(), None);
-        assert_eq!(with("--CGI--\n").unsupported(), Some("CGI"));
-        assert_eq!(with("--GET--\na=1\n").unsupported(), Some("GET"));
-        assert_eq!(with("--GET--\n").unsupported(), None);
+        assert_eq!(with("").sapi(), Sapi::Cli);
+        assert_eq!(with("--CGI--\n").sapi(), Sapi::Cgi);
+        assert_eq!(with("--GET--\na=1\n").sapi(), Sapi::Cgi);
+        assert_eq!(with("--GET--\n").sapi(), Sapi::Cli);
+        assert_eq!(with("--PHPDBG--\nq\n").sapi(), Sapi::Phpdbg);
+    }
+
+    #[test]
+    fn phpdbg_commands_are_the_input() {
+        let test = parse("--TEST--\n--PHPDBG--\nr\nq\n--EXPECT--\n").unwrap();
+        assert_eq!(test.get("STDIN").unwrap(), b"r\nq\n\n");
+        let test = parse("--TEST--\n--PHPDBG--\nr\n--STDIN--\nx\n--EXPECT--\n").unwrap();
+        assert_eq!(test.get("STDIN").unwrap(), b"x\n");
     }
 
     #[test]
@@ -323,6 +357,16 @@ mod tests {
         let test =
             parse("--TEST--\n--CONFLICTS--\n# why\nall # x\n\ndb\n--FILE--\n--EXPECT--\n").unwrap();
         assert_eq!(test.conflicts(), ["all", "db"]);
+    }
+
+    #[test]
+    fn heavy_tests() {
+        let with = |code: &str| {
+            parse(&format!("--TEST--\n--SKIPIF--\n{code}\n--FILE--\n--EXPECT--\n")).unwrap()
+        };
+        assert!(with("if (!getenv('RUN_RESOURCE_HEAVY_TESTS')) die('skip');").is_heavy());
+        assert!(with("file_get_contents('/proc/meminfo')").is_heavy());
+        assert!(!with("die('skip');").is_heavy());
     }
 
     #[test]

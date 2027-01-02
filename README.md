@@ -12,7 +12,7 @@ Milestone M2: every night, Accord runs php-src's command-line tests on [php-rust
 [zphp](engines/zphp) and the reference engine, [Zend](engines/zend). On Zend, its results match php-src's
 own `run-tests.php`; see [the comparison](docs/runner-deviations.md). Verdicts are in progress (M3): those for
 `Zend/tests` are in [`classification/`](classification), and [the other candidates](docs/classification-candidates/php-8.6.1.md)
-are still to be reviewed. Until then, a failure can also mean that a test checks something specific to Zend. Tests that need CGI are not supported yet.
+are still to be reviewed. Until then, a failure can also mean that a test checks something specific to Zend.
 
 ## Running tests
 
@@ -27,6 +27,8 @@ php-src's and [Accord's own](corpus/community).
 - `--corpus community` runs only Accord's own tests, and `--corpus php-src` only php-src's.
 - `--binary <program>` uses a program that is already built.
 - `--php-src <tag>` uses an older release, to reproduce a result.
+- `--test-env services/env.toml` lets the tests use the servers below. Without it, tests that need one
+  are skipped.
 
 **Tests are programs that run with your permissions.** Use a container or a spare user account, and
 do not run them as root, because some tests behave differently then. Some tests send signals, and an
@@ -34,9 +36,18 @@ engine that gets one of them wrong can end all your processes, including Accord.
 Accord as root and let it run the tests as a user that has no other processes. That user must be able
 to read the engine.
 
-    sudo useradd --system accord-tests
+    sudo useradd --system --uid 61000 accord-tests
     sudo target/release/accord run --user "$(id -u accord-tests):$(id -g accord-tests)" \
         --engine engines/zphp/engine.toml
+
+### Servers
+
+About 1,400 tests talk to a server: MySQL, PostgreSQL, Firebird, SQL Server, LDAP, SNMP or DNS.
+[`services/`](services) starts them on Ubuntu, in the same way for every engine and with the
+configuration that php-src uses. It needs Docker and changes the system, so use it on a throwaway machine:
+
+    sudo services/install.sh
+    sudo services/start.sh
 
 To see what differs between two result files, of two engines or two runs:
 
@@ -65,7 +76,8 @@ that may be of that kind, with the heuristics of SPEC §3:
 `--from` adds the status of each candidate in that run, and can be repeated.
 [The candidates in php-8.6.1](docs/classification-candidates/php-8.6.1.md) come from this command and
 [the results of 2026-12-29](https://github.com/accord-conformance/results/tree/main/submissions). The list
-excludes nothing: a test stays in the score until a reviewed entry in `classification/` says otherwise.
+excludes nothing: a test that Zend runs stays in the score until a reviewed entry in `classification/`
+says otherwise.
 Each `.toml` file there can hold many entries:
 
     [[entry]]

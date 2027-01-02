@@ -58,6 +58,14 @@ impl Default for Ini {
 }
 
 impl Ini {
+    /// The defaults after `text`, as in lines 2222-2281.
+    pub fn with(text: &str) -> Self {
+        let mut ini = Self(Vec::new());
+        ini.merge(text.as_bytes());
+        ini.merge(DEFAULTS.as_bytes());
+        ini
+    }
+
     /// Adds `name=value` lines. A later value replaces an earlier one, except that
     /// extensions add up (lines 3240-3259).
     pub fn merge(&mut self, text: &[u8]) {

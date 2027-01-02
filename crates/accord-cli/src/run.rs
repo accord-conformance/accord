@@ -17,7 +17,7 @@ use crate::classification::Classification;
 use crate::engine::Config;
 use crate::git::{checkout, git};
 use crate::php_src::{REPO, Release, Releases};
-use crate::{Result, at};
+use crate::{Result, at, test_env};
 
 /// The release whose `run-tests.php` the runner follows, and that file's git object. A
 /// newer release with the same file is supported too (SPEC §7).
@@ -63,6 +63,9 @@ pub struct Args {
     /// Run the tests as this user, so that they cannot end Accord. Needs root
     #[arg(long, value_name = "UID:GID", value_parser = user)]
     user: Option<User>,
+    /// The servers that tests can use, such as services/env.toml
+    #[arg(long, value_name = "FILE")]
+    test_env: Option<PathBuf>,
     /// Where php-src is checked out
     #[arg(long, default_value = "corpus/php-src")]
     corpus_dir: PathBuf,
@@ -133,6 +136,7 @@ struct Entry<'a> {
 
 pub fn run(args: &Args) -> Result<String> {
     let config = Config::read(&args.engine)?;
+    let environment = args.test_env.as_deref().map(test_env::read).transpose()?.unwrap_or_default();
     let filters = args.filter.iter().map(|f| glob(f)).collect::<Result<Vec<_>>>()?;
     let classification = Classification::read(&args.classification)?;
     let resolved_at = utc(SystemTime::now());
@@ -165,7 +169,8 @@ pub fn run(args: &Args) -> Result<String> {
         .jobs
         .or_else(|| std::thread::available_parallelism().ok().map(Into::into))
         .unwrap_or(1);
-    let options = Options { jobs, timeout: Duration::from_secs(args.timeout), user: args.user };
+    let timeout = Duration::from_secs(args.timeout);
+    let options = Options { jobs, timeout, user: args.user, environment };
     eprintln!(
         "running {} tests from {} on {} ({})",
         tests.len(),

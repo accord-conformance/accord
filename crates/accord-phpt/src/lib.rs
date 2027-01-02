@@ -7,4 +7,4 @@ mod matcher;
 mod parser;
 
 pub use matcher::{Expectation, normalize};
-pub use parser::{Malformed, Test, conflict_keys, trim};
+pub use parser::{Malformed, Sapi, Test, conflict_keys, trim};
