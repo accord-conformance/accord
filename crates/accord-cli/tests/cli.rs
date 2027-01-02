@@ -200,6 +200,7 @@ fn run_writes_a_valid_result_file() {
             .args(["run", "--engine", &engine, "--repo", &repo, "--output", &path("results.json")])
             .args(["--corpus-dir", &path("php-src"), "--engine-cache", &path("cache")])
             .args(["--classification", &path("classification")])
+            .args(["--community-dir", &path("community")])
             .args(extra)
             .env("GIT_CONFIG_COUNT", "1")
             .env("GIT_CONFIG_KEY_0", format!("url.{repo}.insteadOf"))
@@ -211,10 +212,14 @@ fn run_writes_a_valid_result_file() {
                  verdict = \"zend-artifact\"\nrationale = \"r\"\n";
     fs::create_dir(path("classification")).unwrap();
     fs::write(path("classification/x.toml"), entry).unwrap();
+    fs::create_dir_all(path("community/math")).unwrap();
+    fs::write(path("community/README.md"), "not a test").unwrap();
+    fs::write(path("community/math/c.phpt"), "--TEST--\n--FILE--\necho a\n--EXPECT--\na\n")
+        .unwrap();
     let output = run(&[]);
     assert!(output.status.success(), "{}", text(&output.stderr));
     assert!(text(&output.stderr).contains("run-tests.php changed in php-8.6.2; using php-8.6.1"));
-    assert!(text(&output.stdout).contains("| pass | 1 |\n| fail | 1 |"));
+    assert!(text(&output.stdout).contains("| pass | 2 |\n| fail | 1 |"));
 
     let json = fs::read_to_string(work.path().join("results.json")).unwrap();
     accord_core::validate_json(accord_core::Format::Result, &json).unwrap();
@@ -222,10 +227,14 @@ fn run_writes_a_valid_result_file() {
     assert_eq!(result["engine"]["version"], "Fake 1.2");
     assert_eq!(result["corpus"]["php-src"]["commit"], commit.as_str());
     let tests: Vec<_> = result["results"].as_array().unwrap().iter().map(|r| &r["test"]).collect();
-    assert_eq!(tests, ["php-src:Zend/tests/a.phpt", "php-src:Zend/tests/b/fail.phpt"]);
+    assert_eq!(
+        tests,
+        ["community:math/c.phpt", "php-src:Zend/tests/a.phpt", "php-src:Zend/tests/b/fail.phpt"]
+    );
+    assert_eq!(result["corpus"]["community"], result["harness"]["commit"]);
 
-    assert_eq!(result["results"][0]["verdict"], "unclassified");
-    assert_eq!(result["results"][1]["verdict"], "zend-artifact");
+    assert_eq!(result["results"][1]["verdict"], "unclassified");
+    assert_eq!(result["results"][2]["verdict"], "zend-artifact");
 
     // The engine is already built, and a release can be chosen.
     let output = run(&["--php-src", "php-8.6.1", "--filter", "php-src:Zend/tests/*"]);
@@ -235,6 +244,11 @@ fn run_writes_a_valid_result_file() {
         text(&output.stderr)
     );
     assert!(!text(&output.stderr).contains("building"));
+
+    let output = run(&["--corpus", "php-src"]);
+    assert!(text(&output.stdout).contains(": 2 tests"), "{}", text(&output.stderr));
+    let json = fs::read_to_string(work.path().join("results.json")).unwrap();
+    assert!(!json.contains("community"));
 }
 
 /// Writes a result file with these tests, given as `name status`.
@@ -297,10 +311,14 @@ fn classify_lists_candidates_with_their_results() {
     let run = results(work.path(), "r", "one", &["gc/a pass"]);
     let repo = format!("file://{}", upstream.dir.path().display());
     fs::create_dir(path("verdicts")).unwrap();
+    fs::create_dir_all(path("community/x")).unwrap();
+    fs::write(path("community/x/c.phpt"), test("--FILE--\ngc_status();")).unwrap();
     let classify = |extra: &[&str]| {
         let mut args = vec!["classify", "--repo", &repo, "--php-src", "php-8.6.1"];
         let (dir, verdicts) = (path("php-src"), path("verdicts"));
+        let community = path("community");
         args.extend(["--corpus-dir", &dir, "--classification", &verdicts]);
+        args.extend(["--community-dir", &community]);
         args.extend(extra);
         accord(&args)
     };
@@ -338,7 +356,16 @@ fn classify_lists_candidates_with_their_results() {
     assert!(list.contains("\n1 of 4 tests match") && !list.contains("gc/a.phpt"), "{list}");
     let output = classify(&["--check"]);
     assert!(output.status.success(), "{}", text(&output.stderr));
-    assert_eq!(text(&output.stdout), "1 of 4 tests in php-8.6.1 have a reviewed verdict\n");
+    assert_eq!(
+        text(&output.stdout),
+        "1 of 5 tests in php-8.6.1 and Accord's own have a reviewed verdict\n"
+    );
+    // Community tests are no candidates, but can have a verdict.
+    let entry =
+        "[[entry]]\nmatch = \"community:x/*.phpt\"\nverdict = \"normative\"\nrationale = \"r\"\n";
+    fs::write(path("verdicts/b.toml"), entry).unwrap();
+    let output = classify(&["--check"]);
+    assert!(text(&output.stdout).starts_with("2 of 5 tests"), "{}", text(&output.stderr));
     write("Zend/tests/typo.phpt");
     let output = classify(&["--check"]);
     assert_eq!(output.status.code(), Some(1));

@@ -1,6 +1,38 @@
 # Tests that this engine is known to fail (SPEC §5). Maintained with `accord expect`, see README.md.
 
 [[fail]]
+test = "community:filter/sanitize_encoded_and_add_slashes.phpt"
+reason = "returns the value unchanged, because it has no such filters"
+
+[[fail]]
+test = "community:filter/validate_bool_ignores_case_and_spaces.phpt"
+reason = "compares the value without removing spaces or ignoring case"
+
+[[fail]]
+test = "community:filter/validate_domain_checks_each_label.phpt"
+reason = "checks the characters, but not the labels"
+
+[[fail]]
+test = "community:filter/validate_email_rejects_malformed_addresses.phpt"
+reason = "only looks for an @ and a dot after it"
+
+[[fail]]
+test = "community:filter/validate_ip_rejects_leading_zeros.phpt"
+reason = "accepts leading zeros in IPv4 addresses"
+
+[[fail]]
+test = "community:filter/validate_url_checks_more_than_the_scheme.phpt"
+reason = "only checks that the URL starts with http://, https:// or ftp://"
+
+[[fail]]
+test = "community:language/foreach_reads_reference_left_by_previous_loop.phpt"
+reason = "foreach by value copies the elements first, without their references"
+
+[[fail]]
+test = "community:random/randomizer_shuffle_with_seed.phpt"
+reason = "draws 64-bit numbers where PHP draws 32-bit numbers for small ranges"
+
+[[fail]]
 test = "php-src:Zend/tests/anon/anon_class_name_in_errors.phpt"
 reason = "not examined yet (fail)"
 

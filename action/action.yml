@@ -1,5 +1,5 @@
 name: Accord
-description: Runs PHP's own tests on a PHP engine and checks the result against the failures that are already known.
+description: Runs PHP's own tests and Accord's on a PHP engine and checks the result against the failures that are already known.
 inputs:
   engine:
     description: The name of an engine in Accord, such as zphp, or the path of an engine.toml. expected.toml must be next to it.
@@ -7,8 +7,8 @@ inputs:
   binary:
     description: The engine's program, if it is already built. Otherwise Accord builds the commit that engine.toml names.
   corpus:
-    description: The tests to run. Only php-src is available.
-    default: php-src
+    description: The tests to run, php-src, community (Accord's own), or both.
+    default: php-src,community
   filter:
     description: Run only tests whose ID matches, such as php-src:Zend/tests/**.
   strict:
@@ -28,12 +28,7 @@ runs:
         ACCORD: ${{ github.action_path }}/..
         ENGINE: ${{ inputs.engine }}
         BINARY: ${{ inputs.binary }}
-        CORPUS: ${{ inputs.corpus }}
       run: |
-        if [ "$CORPUS" != php-src ]; then
-          echo "::error::Unknown corpus: $CORPUS"
-          exit 1
-        fi
         config=$ENGINE
         [ -f "$config" ] || config=$ACCORD/engines/$ENGINE/engine.toml
         if [ ! -f "$config" ]; then
@@ -57,11 +52,12 @@ runs:
         ACCORD: ${{ github.action_path }}/..
         CONFIG: ${{ steps.prepare.outputs.config }}
         BINARY: ${{ inputs.binary }}
+        CORPUS: ${{ inputs.corpus }}
         FILTER: ${{ inputs.filter }}
       run: |
         results=$RUNNER_TEMP/accord/results.json
         mkdir -p "$RUNNER_TEMP/accord"
-        args=(--engine "$CONFIG" --corpus-dir "$RUNNER_TEMP/accord/php-src" --engine-cache "$RUNNER_TEMP/accord/engines" --classification "$ACCORD/classification" -o "$results")
+        args=(--engine "$CONFIG" --corpus-dir "$RUNNER_TEMP/accord/php-src" --engine-cache "$RUNNER_TEMP/accord/engines" --corpus "$CORPUS" --community-dir "$ACCORD/corpus/community" --classification "$ACCORD/classification" -o "$results")
         if [ -n "$BINARY" ]; then args+=(--binary "$BINARY"); fi
         if [ -n "$FILTER" ]; then args+=(--filter "$FILTER"); fi
         # php-src has tests that send signals. An engine that gets the process ID wrong can send them to

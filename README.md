@@ -21,8 +21,10 @@ are still to be reviewed. Until then, a failure can also mean that a test checks
 
 This checks out the newest php-src release into `corpus/php-src`, builds the engine into
 `target/engines` the first time, and runs the tests. Building Zend PHP needs packages, which
-[`engines/zend/setup.sh`](engines/zend/setup.sh) installs on Ubuntu. Without `--filter`, every test runs.
+[`engines/zend/setup.sh`](engines/zend/setup.sh) installs on Ubuntu. Without `--filter`, every test runs,
+php-src's and [Accord's own](corpus/community).
 
+- `--corpus community` runs only Accord's own tests, and `--corpus php-src` only php-src's.
 - `--binary <program>` uses a program that is already built.
 - `--php-src <tag>` uses an older release, to reproduce a result.
 
@@ -97,7 +99,7 @@ because its new tests are not listed yet.
 |---|---|
 | `engine` | an engine in [`engines/`](engines), or the path of an `engine.toml` with `expected.toml` next to it |
 | `binary` | the program to test; without it, Accord builds the commit in `engine.toml` |
-| `corpus` | `php-src`, the only one so far |
+| `corpus` | `php-src`, `community` (Accord's own tests), or both, which is the default: `php-src,community` |
 | `filter` | run only tests whose ID matches |
 | `strict` | `true` to fail also when a listed test passes |
 
@@ -121,6 +123,11 @@ The workflow needs the setting "Allow GitHub Actions to create and approve pull 
 under Settings > Actions > General, in the organization and in this repository.
 
 To run only the release check: `cargo run -p accord-cli -- corpus-update`
+
+## Community tests
+
+[`corpus/community/`](corpus/community) has Accord's own tests, which anyone can add to. The first ones come from real bugs in
+the engines. [Its README](corpus/community/README.md) has the rules.
 
 ## Adding an engine
 
